@@ -28,7 +28,7 @@ the game, on its GitHub releases. Installation, settings and technical details a
 <table>
   <tr>
     <td width="50%" valign="middle">
-      <a href="https://github.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage"><img src="https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage/main/docs/images/cover.png" alt="Auto-refill from Storage — the Bath Messengers of the Hunter's Dream holding up their wares" width="100%"></a>
+      <a href="https://github.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage"><img src="https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage/main/docs/images/banner.png" alt="Auto-refill from Storage — the Bath Messengers of the Hunter's Dream holding up their wares" width="100%"></a>
     </td>
     <td width="50%" valign="middle">
       <h3><a href="https://github.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage">Auto-refill from Storage</a></h3>
