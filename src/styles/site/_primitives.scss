@@ -1,0 +1,234 @@
+// Shared primitives: container, section heading, panel, status pill, game icon slot,
+// the hunter's divider and the entrance motion.
+@use '../design-system/mixins/engraved';
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container-wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--space-9);
+
+  @media (max-width: 40rem) {
+    padding-block: var(--space-8);
+  }
+}
+
+.section-heading {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--container-text);
+  margin-bottom: var(--space-7);
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.section-heading__eyebrow,
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-gold-sheen);
+
+  &::before {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--rule-gold);
+    transform: scaleX(-1);
+  }
+}
+
+.section-heading__intro {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-ash);
+}
+
+.section-heading--center {
+  margin-inline: auto;
+  justify-items: center;
+  text-align: center;
+
+  .section-heading__eyebrow::after {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: var(--rule-gold);
+  }
+}
+
+.panel {
+  position: relative;
+  border: var(--border-panel);
+  border-radius: var(--radius-frame);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-raised);
+}
+
+// A game picture in its frame: straight corners, engraved gold corners, veiled until hovered.
+.plate {
+  --plaque-ink: rgba(var(--color-gold-rgb), 0.85);
+  --plaque-corner: 14px;
+  --plaque-inset: 6px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  border: var(--border-gold);
+  background: var(--color-night-deep);
+  box-shadow: var(--shadow-lifted);
+
+  &::after {
+    @include engraved.engraved-corners;
+    z-index: 1;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition:
+      filter var(--duration-slow) var(--ease-ritual),
+      transform var(--duration-theatrical) var(--ease-emerge);
+  }
+}
+
+a.plate:is(:hover, :focus-visible) img {
+  filter: brightness(1.08);
+  transform: scale(1.015);
+}
+
+// A status pill: a colored dot and words, never the color alone.
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.12em 0.7em 0.12em 0.55em;
+  border: 1px solid var(--filet);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-engraved);
+  color: var(--color-zone);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--pill-dot, var(--color-ash));
+    box-shadow: 0 0 8px var(--pill-dot, transparent);
+  }
+}
+
+.pill--confirmed {
+  --pill-dot: var(--color-mist);
+}
+
+.pill--untested {
+  --pill-dot: var(--color-ember);
+}
+
+.pill__status {
+  color: var(--color-ash);
+}
+
+// The game's item slot: radial vignette, a filet, the icon at its native size.
+.slot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: var(--space-1);
+  border: 1px solid rgba(var(--color-gold-rgb), 0.6);
+  border-radius: var(--radius-slot);
+  background: var(--gradient-slot);
+  box-shadow:
+    var(--edge-engraved),
+    0 0 0 3px rgba(0, 0, 0, 0.6),
+    var(--halo-gold);
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+// The Hunter's Mark between two filets: the site's signature, once per screen at most.
+.hunter-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 auto;
+  color: var(--color-moonlight-dim);
+
+  &::before,
+  &::after {
+    content: '';
+    width: min(9rem, 28vw);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--color-bone-rgb), 0.45));
+  }
+
+  &::after {
+    transform: scaleX(-1);
+  }
+}
+
+.hunter-divider__mark {
+  width: 0.85rem;
+  height: 1.6rem;
+  background: currentColor;
+  mask: url('../design-system/assets/world/hunters-mark.svg') center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(var(--color-moonlight-rgb), 0.45));
+}
+
+// The game's flourish, as an ornament under a heading.
+.flourish {
+  display: block;
+  width: 9rem;
+  height: 1.5rem;
+  background: var(--color-gold);
+  opacity: var(--ornament-opacity-fleuron);
+  mask: var(--ornament-divider-flourish) center / contain no-repeat;
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: site-rise var(--duration-theatrical) var(--ease-emerge) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}

@@ -1,0 +1,219 @@
+// The site's buttons are engraved plaques, as on the Bloodborne Legendary Run sites: straight
+// corners, a filet rather than a flat fill, the gesture in Shippori Mincho. Each tone only sets
+// `--plaque-*` properties; this base consumes them.
+// Ember for the main gesture (download), brass for the second (source), ash for the quiet one.
+@use '../design-system/mixins/engraved';
+
+.button {
+  --plaque-text: var(--color-bone);
+  --plaque-text-hot: var(--plaque-text);
+  --plaque-edge: var(--filet);
+  --plaque-edge-hot: rgba(var(--color-bone-rgb), 0.36);
+  --plaque-fill: transparent;
+  --plaque-fill-hot: var(--plaque-fill);
+  --plaque-shadow: none;
+  --plaque-shadow-hot: var(--plaque-shadow);
+  --plaque-focus: var(--color-bone);
+  --plaque-ink: rgba(var(--color-ember-core-rgb), 0.85);
+  --plaque-corner: 10px;
+  --plaque-inset: 4px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--hit-target);
+  padding: 0.5rem 1.35rem;
+  border: 1px solid var(--plaque-edge);
+  border-radius: var(--radius-chrome);
+  background: var(--plaque-fill);
+  box-shadow: var(--plaque-shadow);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-ui);
+  line-height: var(--leading-tight);
+  color: var(--plaque-text);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--duration-base) var(--ease-ritual),
+    box-shadow var(--duration-base) var(--ease-ritual),
+    background-color var(--duration-base) var(--ease-ritual),
+    background-size var(--duration-base) var(--ease-emerge),
+    color var(--duration-base) var(--ease-ritual),
+    filter var(--duration-base) var(--ease-ritual),
+    transform var(--duration-fast) var(--ease-ritual);
+
+  // The `box-shadow` replaces the global focus halo without dropping the tone's own.
+  &:hover,
+  &:focus-visible {
+    color: var(--plaque-text-hot);
+    border-color: var(--plaque-edge-hot);
+    background: var(--plaque-fill-hot);
+    box-shadow: var(--plaque-shadow-hot);
+    text-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--plaque-focus);
+    outline-offset: 3px;
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+.button__icon {
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+}
+
+.button__arrow {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  transition: transform var(--duration-base) var(--ease-emerge);
+}
+
+.button:is(:hover, :focus-visible) .button__arrow {
+  transform: translateX(4px);
+}
+
+.button:is(:hover, :focus-visible) .button__arrow--out {
+  transform: translate(3px, -3px);
+}
+
+.button--small {
+  --plaque-corner: 5px;
+  --plaque-inset: 3px;
+  gap: var(--space-2);
+  padding: 0.35rem 0.85rem;
+  font-size: var(--text-sm);
+}
+
+// Primary — the ember plaque: lit from below, engraved corners, a lantern halo, and a sheen
+// that crosses it once when the hand comes near.
+.button--primary {
+  --plaque-text: var(--color-ember-core);
+  --plaque-edge: rgba(var(--color-ember-rgb), 0.6);
+  --plaque-edge-hot: rgba(var(--color-ember-core-rgb), 0.85);
+  --plaque-fill:
+    radial-gradient(120% 140% at 50% 120%, rgba(var(--color-ember-rgb), 0.3), transparent 60%),
+    linear-gradient(180deg, rgba(var(--color-ember-rgb), 0.14), var(--panel-veil)),
+    var(--color-night-deep);
+  --plaque-shadow: var(--edge-engraved), var(--halo-lantern);
+  --plaque-focus: var(--color-ember-core);
+
+  &::before {
+    @include engraved.engraved-corners;
+    transition: inset var(--duration-base) var(--ease-emerge);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 -40%;
+    inline-size: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(var(--color-ember-core-rgb), 0.22),
+      transparent
+    );
+    transform: skewX(-14deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    --plaque-inset: 3px;
+    filter: brightness(1.12);
+
+    &::after {
+      animation: plaque-sweep 1.1s var(--ease-fade) 1;
+    }
+  }
+}
+
+.button--primary.button--small:is(:hover, :focus-visible) {
+  --plaque-inset: 2px;
+}
+
+// Secondary — the brass plaque: a double inner filet, no corners (they sign the primary only).
+.button--secondary {
+  --plaque-text: var(--color-bone);
+  --plaque-edge: rgba(var(--color-gold-rgb), 0.72);
+  --plaque-edge-hot: var(--color-gold-sheen);
+  --plaque-fill:
+    linear-gradient(180deg, rgba(var(--color-gold-rgb), 0.16), rgba(var(--color-gold-rgb), 0.06)),
+    var(--color-night-deep);
+  --plaque-shadow:
+    var(--edge-engraved), inset 0 0 0 3px var(--panel-veil),
+    inset 0 0 0 4px rgba(var(--color-gold-rgb), 0.24);
+  --plaque-shadow-hot:
+    var(--edge-engraved), inset 0 0 0 3px var(--panel-veil),
+    inset 0 0 0 4px rgba(var(--color-gold-rgb), 0.42), var(--halo-gold);
+  --plaque-focus: var(--color-gold-sheen);
+
+  .button__icon {
+    color: var(--color-gold-sheen);
+  }
+}
+
+// Quiet — an engraved link: no plaque, a gold filet traced under the words. It keeps its
+// whole touch target.
+.button--quiet {
+  --plaque-text: var(--color-ash);
+  --plaque-text-hot: var(--color-bone);
+  --plaque-edge: transparent;
+  --plaque-edge-hot: transparent;
+  --plaque-fill: linear-gradient(var(--color-gold-sheen) 0 0) left bottom / 0 1px no-repeat
+    content-box;
+  --plaque-fill-hot: linear-gradient(var(--color-gold-sheen) 0 0) left bottom / 100% 1px no-repeat
+    content-box;
+  --plaque-focus: var(--color-arcane-silver);
+  padding-inline: var(--space-2);
+  // A link reads as a sentence: on a phone it wraps rather than widening the page.
+  white-space: normal;
+  text-align: start;
+}
+
+@keyframes plaque-sweep {
+  0% {
+    opacity: 0;
+    transform: skewX(-14deg) translateX(0);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: skewX(-14deg) translateX(560%);
+  }
+}
+
+// A row of plaques: wraps on a phone, full width under 30rem.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  @media (max-width: 30rem) {
+    .button:not(.button--quiet) {
+      flex: 1 1 100%;
+    }
+  }
+}

@@ -1,0 +1,27 @@
+/* Matières et ornements — registre MONDE exclusivement (le chrome reste nu).
+   Textures CC0 (ambientCG, Poly Haven) désaturées puis posées en calque très faible : on lit la matière, jamais la couleur.
+   Ornements CC0 (freesvg.org) utilisés en masque : ils prennent currentColor, donc la palette os/laiton.
+
+   ÉCART ASSUMÉ vis-à-vis de la source : seule `parchment` est embarquée (116 Ko). Les trois autres matières pèsent 2,5 Mo à elles seules, pour un calque à 13 % d'opacité passé en grayscale — aucun écran ne les demande, et l'APK les porterait à chaque installation. Les déclarer sans les livrer produirait des `url()` mortes : leurs variables sont donc absentes, pas vides. */
+:root{
+/* Matières (calque, jamais un fond plein saturé) */
+--texture-parchment:url('../assets/textures/parchment.jpg');
+--texture-matiere-opacity:0.13;
+--texture-matiere-blend:soft-light;
+--filter-matiere:grayscale(1) contrast(1.18) brightness(0.66);
+--filter-matiere-warm:grayscale(1) sepia(0.42) contrast(1.10) brightness(0.58);
+/* Ornements — dividers, fleurons, coins filigranés */
+--ornament-divider-flourish:url('../assets/ornaments/divider-flourish.svg');
+--ornament-divider-french:url('../assets/ornaments/divider-french.svg');
+--ornament-divider-line-art:url('../assets/ornaments/divider-line-art.svg');
+--ornament-fleuron-triangle:url('../assets/ornaments/fleuron-triangle.svg');
+--ornament-fleuron-aldus:url('../assets/ornaments/fleuron-aldus.svg');
+--ornament-corner-tl:url('../assets/ornaments/corner-tl.svg');
+--ornament-corner-tr:url('../assets/ornaments/corner-tr.svg');
+--ornament-corner-bl:url('../assets/ornaments/corner-bl.svg');
+--ornament-corner-br:url('../assets/ornaments/corner-br.svg');
+/* Opacités d'ornement : l'ornement est un murmure, pas un motif */
+--ornament-opacity-divider:0.40;
+--ornament-opacity-fleuron:0.52;
+--ornament-opacity-corner:0.30;
+}

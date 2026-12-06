@@ -1,0 +1,26 @@
+/* Base — document, texte, focus, scrollbars, keyframes. Chrome austère : la sélection est un état lumineux froid. */
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-weight:var(--weight-body);font-size:var(--text-base);line-height:var(--leading-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6{font-weight:var(--weight-body);letter-spacing:var(--tracking-ui);color:var(--color-bone);line-height:var(--leading-tight)}
+p{margin:0 0 1em}
+a{color:var(--color-ember);text-decoration:none;transition:color var(--duration-base) var(--ease-ritual),text-shadow var(--duration-base) var(--ease-ritual)}
+a:hover{color:var(--color-ember-core);text-shadow:0 0 10px rgba(var(--color-ember-core-rgb),0.30)}
+hr{border:0;height:1px;background:var(--filet);margin:var(--space-5) 0}
+img{max-width:100%}
+::selection{background:rgba(var(--color-blood-rgb),0.55);color:var(--color-bone)}
+:focus-visible{outline:1px solid rgba(var(--color-arcane-silver-rgb),0.60);outline-offset:2px;box-shadow:var(--halo-select)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0D0B0A;border-left:1px solid var(--color-gold-rail)}
+::-webkit-scrollbar-thumb{background:#57504A;border:1px solid rgba(var(--color-ash-rgb),0.35)}
+::-webkit-scrollbar-thumb:hover{background:#6B635A}
+/* Texte — hiérarchie par taille, casse, opacité */
+.text-lore{font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-lore);color:var(--color-text-lore)}
+.text-secondary{color:var(--color-ash)}
+.text-eyebrow{font-family:var(--font-ui);font-size:0.72rem;text-transform:uppercase;letter-spacing:var(--tracking-eyebrow);color:var(--color-ash)}
+.text-num{font-variant-numeric:tabular-nums}
+/* Overlays d'ambiance (registre monde) */
+.overlay-vignette{position:absolute;inset:0;background:var(--gradient-vignette);pointer-events:none}
+.overlay-grain{position:absolute;inset:0;background:var(--texture-grain);opacity:var(--texture-grain-opacity);pointer-events:none}
+/* Keyframes */
+@keyframes fadeTheatrical{from{opacity:0;transform:scale(0.988)}to{opacity:1;transform:scale(1)}}
+@keyframes emberFlicker{0%,100%{opacity:1}44%{opacity:0.82}52%{opacity:0.95}71%{opacity:0.76}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}

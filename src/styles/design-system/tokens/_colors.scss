@@ -1,0 +1,60 @@
+/* Bloodborne DS — couleurs. Posture A : valeurs sourcées du jeu (docs DA 02 & 04). Règle : ~70-80% sombre neutre, 15-20% tons moyens froids, <=5-10% accents. */
+:root{
+/* Nuit — fonds de scène */
+--color-night:#131718;--color-night-rgb:19,23,24;
+--color-night-warm:#1A0B06;--color-night-warm-rgb:26,11,6;
+--color-night-deep:#0C0E0F;
+/* Pierre — surfaces */
+--color-char:#241E1A;--color-char-rgb:36,30,26;
+--color-stone:#34302F;--color-stone-rgb:52,48,47;
+--color-stone-2:#3E3A36;
+--color-stone-3:#57504A;
+--color-stone-4:#6B635A;
+/* Texte */
+--color-bone:#DBD9D5;--color-bone-rgb:219,217,213;
+--color-ash:#9D9D9D;--color-ash-rgb:157,157,157;
+/* Cendre atténuée — texte de second plan : méta, légende, rang, texte indicatif,
+   commande inactive. Elle existe parce que rien ne séparait la cendre de la pierre :
+   faute de nuance, ces rôles empruntaient une SURFACE, illisible sur un fond de nuit.
+   Plancher tenu : 4,5:1 sur --color-night, le plus clair des fonds qu’elle sert. */
+--color-ash-dim:#8B8175;
+--color-zone:#CACBCA;
+--color-parchment:#C9BFA8;--color-parchment-rgb:201,191,168;
+/* Sang — oxblood, jamais vermillon */
+--color-blood:#8A0303;--color-blood-rgb:138,3,3;
+--color-blood-dim:#5E0505;
+--color-blood-deep:#320808;
+--color-blood-dried:#3E1510;
+--color-blood-vivid:#9E1B1B;/* jauges uniquement */
+/* Feu — points chauds, jamais en aplat */
+--color-ember:#D9822B;--color-ember-rgb:217,130,43;
+--color-ember-core:#FFB45C;--color-ember-core-rgb:255,180,92;
+--color-ember-coal:#D9622B;
+/* Laiton — or patiné */
+--color-gold:#9C7C4A;--color-gold-rgb:156,124,74;
+--color-gold-old:#8A6E3A;
+--color-gold-sheen:#C9A25E;
+--color-gold-rail:#6F634B;
+/* Lune & arcane */
+--color-moonlight:#B0D1EA;--color-moonlight-rgb:176,209,234;
+--color-moonlight-dim:#8FA3B8;
+--color-arcane-silver:#C9D8E8;--color-arcane-silver-rgb:201,216,232;
+--color-arcane:#7FD4C1;--color-arcane-rgb:127,212,193;
+/* Brume — le vert « Prey Slaughtered » */
+--color-mist:#90D0A6;--color-mist-rgb:144,208,166;
+/* Ombre-nuit — rare (Blood Moon) */
+--color-nightshade:#632B58;
+/* Jauges */
+--color-stamina:#6E8F3B;
+--color-rally:#C97A2B;
+/* Sémantique */
+--color-text:var(--color-bone);
+--color-text-dim:var(--color-ash);
+--color-text-lore:var(--color-parchment);
+--color-bg:var(--color-night);
+--color-action:var(--color-ember);
+--color-active:var(--color-gold);
+--color-danger:#E59B95;/* texte et icônes sur fond sombre ; le sang reste décoratif */
+--color-info:var(--color-moonlight);
+--color-success:var(--color-mist);
+}

@@ -1,0 +1,12 @@
+/* Deux registres de temps : micro-interactions franches (150-220ms),
+   moments théâtraux lents (fondu 1-2s des YOU DIED / entrées de zone). */
+:root{
+--duration-fast:150ms;
+--duration-base:180ms;
+--duration-slow:220ms;
+--duration-theatrical:1200ms;
+--duration-rite:2000ms;
+--ease-emerge:cubic-bezier(0.16,1,0.3,1);
+--ease-ritual:cubic-bezier(0.2,0.7,0.2,1);
+--ease-fade:cubic-bezier(0.33,0,0.67,1);
+}

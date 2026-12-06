@@ -1,0 +1,42 @@
+/* Effets — chrome austère (panneaux noirs translucides, filets 1px, sélection lumineuse froide)
+   + registre monde (halos de lanterne, vignette, grain, brume). */
+:root{
+/* Panneaux (valeurs Noxde : #000000A1/#000000A2) */
+--panel-veil:rgba(0,0,0,0.63);
+--panel-veil-dense:rgba(0,0,0,0.78);
+--backdrop-veil:blur(5px) brightness(0.72);
+/* Filets — os/blanc à faible opacité, 1px */
+--border-bone:1px solid rgba(var(--color-bone-rgb),0.30);
+--border-bone-faint:1px solid rgba(var(--color-bone-rgb),0.16);
+--border-rail:1px solid var(--color-gold-rail);
+--border-gold:1px solid rgba(var(--color-gold-rgb),0.45);
+--border-blood:1px solid rgba(var(--color-blood-rgb),0.50);
+--filet:rgba(var(--color-bone-rgb),0.18);
+--filet-faint:rgba(var(--color-bone-rgb),0.10);
+/* Micro-gravure : bord externe sombre + liseré interne clair */
+--edge-engraved:inset 0 1px 0 rgba(var(--color-bone-rgb),0.07),0 1px 0 rgba(0,0,0,0.6);
+/* Sélection = éclaircissement + halo froid pâle (jamais un curseur ornemental) */
+--halo-select:0 0 0 1px rgba(var(--color-arcane-silver-rgb),0.50),0 0 14px rgba(var(--color-moonlight-rgb),0.22);
+--halo-lantern:0 0 18px rgba(var(--color-ember-core-rgb),0.26);
+--halo-gold:0 0 12px rgba(var(--color-gold-rgb),0.32);
+--halo-blood:0 0 16px rgba(var(--color-blood-rgb),0.38);
+/* Ombres — clair-obscur */
+--shadow-panel:0 8px 30px rgba(0,0,0,0.55);
+--shadow-deep:0 18px 60px rgba(0,0,0,0.68);
+/* Vignette (rues étroites + post-process) */
+--shadow-vignette:inset 0 0 110px rgba(0,0,0,0.55);
+--gradient-vignette:radial-gradient(ellipse at 50% 38%,rgba(0,0,0,0) 0%,rgba(0,0,0,0.40) 76%,rgba(0,0,0,0.68) 100%);
+/* Slot d'icône : fond sombre vignetté radial (règle « icône d'objet ») */
+--gradient-slot:radial-gradient(circle at 50% 42%,#2E2622 0%,#1C1613 62%,#120E0C 100%);
+/* Surfaces du registre monde */
+--gradient-monde:linear-gradient(168deg,#241E1A 0%,#1A0B06 68%,#140A05 100%);
+/* Lueurs d'ambiance */
+--glow-lantern:radial-gradient(circle,rgba(var(--color-ember-core-rgb),0.16) 0%,rgba(var(--color-ember-rgb),0.05) 45%,transparent 70%);
+--glow-moon:radial-gradient(circle,rgba(var(--color-moonlight-rgb),0.11) 0%,rgba(var(--color-moonlight-rgb),0.03) 50%,transparent 72%);
+--glow-blood:radial-gradient(circle,rgba(var(--color-blood-rgb),0.20) 0%,rgba(var(--color-blood-rgb),0.05) 50%,transparent 72%);
+/* Grain de film (feTurbulence — zéro asset) */
+--texture-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+--texture-grain-opacity:0.05;
+/* Traitement photo : désaturée par défaut, révélée à l'interaction */
+--filter-photo:saturate(0.55) sepia(0.10) brightness(0.92);
+}

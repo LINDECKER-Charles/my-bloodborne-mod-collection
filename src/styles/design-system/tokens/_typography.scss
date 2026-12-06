@@ -1,0 +1,19 @@
+/* Une seule famille serif ; hiérarchie par taille, casse et opacité — jamais par le gras, jamais de sans-serif. */
+:root{
+--font-display:'Shippori Mincho B1','Zen Old Mincho','Kozuka Mincho Pro','Yu Mincho',serif;
+--font-body:'Spectral','Noto Serif JP','Yu Mincho',Georgia,serif;
+--font-ui:var(--font-body);
+--weight-light:300;/* jamais sous 18px */
+--weight-body:400;
+--weight-display:500;
+--weight-display-strong:600;
+/* Échelle (Spectral rend petit : corps 18px) */
+--text-xs:0.8125rem;--text-sm:0.9375rem;--text-base:1.125rem;
+--text-md:1.3125rem;--text-lg:1.625rem;--text-xl:2.125rem;
+--text-2xl:2.75rem;--text-hero:4rem;--text-grand:6rem;
+--leading-tight:1.12;--leading-ui:1.35;--leading-body:1.65;--leading-lore:1.75;
+/* Interlettrage : le jeu espace peu (0.02–0.05em) ; 0.22em réservé aux rares eyebrows gravés */
+--tracking-ui:0.02em;--tracking-engraved:0.045em;--tracking-eyebrow:0.09em;--tracking-rune:0.22em;
+/* Écrasement vertical des messages plein écran (YOU DIED : scaleY 0.922) */
+--scale-crush:0.922;
+}
