@@ -1,0 +1,30 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+/** A link drawn as an engraved plaque. External links keep the same tab and say they leave
+ * the site with an oblique arrow. */
+interface Props {
+  href: string;
+  tone?: 'primary' | 'secondary' | 'quiet';
+  size?: 'normal' | 'small';
+  icon?: IconName;
+  external?: boolean;
+}
+
+const { href, tone = 'secondary', size = 'normal', icon, external = false } = Astro.props;
+---
+
+<a
+  class:list={['button', `button--${tone}`, { 'button--small': size === 'small' }]}
+  href={href}
+  rel={external ? 'noopener' : undefined}
+>
+  {icon && <Icon name={icon} class="button__icon" />}
+  <span>
+    <slot />
+  </span>
+  <Icon
+    name={external ? 'arrowOut' : 'arrow'}
+    class={external ? 'button__arrow button__arrow--out' : 'button__arrow'}
+  />
+</a>

@@ -1,0 +1,155 @@
+---
+import { SITE } from '../data/site';
+import { homePath } from '../lib/url';
+
+/** The sticky header: the Hunter's Mark and the collection's name, then the page's sections.
+ * From a mod's page the entries lead back to the home page's sections. */
+const sections = [
+  { anchor: 'mods', label: 'Mods' },
+  { anchor: 'companion', label: 'Companion app' },
+  { anchor: 'resources', label: 'Resources' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="site-header__bar">
+    <a class="site-header__brand" href={homePath()}>
+      <span class="site-header__mark" aria-hidden="true"></span>
+      <span class="site-header__name">
+        <span class="site-header__title">{SITE.name}</span>
+        <span class="site-header__by">by {SITE.author}</span>
+      </span>
+    </a>
+    <nav class="site-header__nav" aria-label="Sections">
+      <ul>
+        {sections.map((section) => (
+          <li>
+            <a href={homePath(section.anchor)}>{section.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style lang="scss">
+  // Under this width the brand keeps its mark only: the three sections must stay reachable.
+  $brand-mark-only: 40rem;
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+
+    // The veil lives on a layer: a blur on the header itself would trap what it covers.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, transparent, rgba(var(--color-gold-rgb), 0.38), transparent) bottom /
+          100% 1px no-repeat,
+        rgba(12, 14, 15, 0.72);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: calc(var(--container-wide) + 2 * var(--gutter));
+    min-height: var(--header-height);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .site-header__brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--hit-target);
+    color: var(--color-bone);
+
+    &:hover {
+      color: var(--color-bone);
+      text-shadow: none;
+
+      .site-header__mark {
+        color: var(--color-moonlight);
+      }
+    }
+  }
+
+  .site-header__mark {
+    width: 1rem;
+    height: 1.9rem;
+    background: currentColor;
+    color: var(--color-moonlight-dim);
+    mask: url('../styles/design-system/assets/world/hunters-mark.svg') center / contain no-repeat;
+    filter: drop-shadow(0 0 6px rgba(var(--color-moonlight-rgb), 0.45));
+    transition: color var(--duration-base) var(--ease-ritual);
+  }
+
+  .site-header__name {
+    display: grid;
+    gap: 0.1rem;
+    line-height: 1.1;
+  }
+
+  .site-header__title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: var(--tracking-ui);
+    white-space: nowrap;
+  }
+
+  .site-header__by {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-gold-sheen);
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-target);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-engraved);
+    color: var(--color-zone);
+
+    &:hover {
+      color: var(--color-bone);
+      text-shadow: none;
+    }
+  }
+
+  @media (max-width: $brand-mark-only) {
+    // Hidden from sight only: the link keeps the collection's name for assistive technologies.
+    .site-header__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .site-header__nav a {
+      padding-inline: var(--space-2);
+    }
+  }
+</style>

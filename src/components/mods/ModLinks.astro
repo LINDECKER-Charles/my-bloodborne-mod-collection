@@ -1,0 +1,28 @@
+---
+import { COMPANION } from '../../data/site';
+import type { Mod } from '../../lib/mods';
+import Plaque from '../ui/Plaque.astro';
+
+/** The three ways to a mod: download it on Nexus Mods, its source and tool on GitHub, and —
+ * when its Modding page carries it — Bloodborne Legendary Run to install and update it. */
+interface Props {
+  mod: Mod;
+  size?: 'normal' | 'small';
+}
+
+const { mod, size = 'normal' } = Astro.props;
+---
+
+<div class="actions">
+  <Plaque href={mod.data.nexus} tone="primary" icon="download" size={size} external>
+    Download on Nexus Mods
+  </Plaque>
+  <Plaque href={mod.data.github} tone="secondary" icon="code" size={size} external>
+    Source on GitHub
+  </Plaque>
+  {mod.data.companion && (
+    <Plaque href={COMPANION.download} tone="quiet" icon="lantern" size={size} external>
+      Manage it with {COMPANION.name}
+    </Plaque>
+  )}
+</div>

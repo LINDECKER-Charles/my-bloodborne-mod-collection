@@ -1,0 +1,31 @@
+---
+import { TARGET_STATUS_LABEL, type Mod } from '../../lib/mods';
+
+/** Where the mod runs, each target with what has been confirmed in game. */
+interface Props {
+  mod: Mod;
+}
+
+const { mod } = Astro.props;
+---
+
+<ul class="targets" aria-label="Runs on">
+  <li class="pill">Patch {mod.data.patch}</li>
+  {mod.data.targets.map((target) => (
+    <li class:list={['pill', `pill--${target.status}`]}>
+      {target.name}
+      <span class="pill__status">· {TARGET_STATUS_LABEL[target.status]}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

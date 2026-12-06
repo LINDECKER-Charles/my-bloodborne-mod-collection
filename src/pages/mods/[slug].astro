@@ -1,0 +1,331 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import logo from '../../assets/brand/blr-logo.png';
+import CompanionSection from '../../components/CompanionSection.astro';
+import ModLinks from '../../components/mods/ModLinks.astro';
+import OtherMods from '../../components/mods/OtherMods.astro';
+import TargetPills from '../../components/mods/TargetPills.astro';
+import Plaque from '../../components/ui/Plaque.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import { getMods, releasesUrl, type Mod } from '../../lib/mods';
+import { modGraph } from '../../lib/structured-data';
+import { absoluteUrl, homePath, modPath } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const mods = await getMods();
+  return mods.map((mod) => ({ params: { slug: mod.id }, props: { mod, mods } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  mod: Mod;
+  mods: Mod[];
+}
+
+const { mod, mods } = Astro.props;
+const { data } = mod;
+const { Content } = await render(mod);
+
+const url = absoluteUrl(modPath(mod.id), Astro.site);
+const banner = await getImage({ src: data.banner, width: 1200, format: 'jpeg', quality: 82 });
+const logoImage = await getImage({ src: logo, width: 512, format: 'png' });
+const jsonLd = modGraph({
+  mod,
+  url,
+  homeUrl: absoluteUrl(homePath(), Astro.site),
+  imageUrl: absoluteUrl(banner.src, Astro.site),
+  logoUrl: absoluteUrl(logoImage.src, Astro.site),
+});
+---
+
+<BaseLayout
+  title={`${data.name} — Bloodborne mod for bbport and shadPS4 | ${SITE.name}`}
+  description={data.description}
+  image={data.banner}
+  imageAlt={data.bannerAlt}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="container breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li>
+        <a href={homePath('mods')}>Mods</a>
+      </li>
+      <li aria-current="page">{data.name}</li>
+    </ol>
+  </nav>
+
+  <section class="container mod-hero" aria-labelledby="mod-title">
+    <div class="mod-hero__text">
+      <div class="mod-hero__head rise">
+        <span class="slot">
+          <Image src={data.icon} alt={data.iconAlt} width={64} height={64} loading="eager" />
+        </span>
+        <p class="eyebrow">Bloodborne mod</p>
+      </div>
+      <h1 id="mod-title" class="rise" style="--rise-delay: 120ms">
+        {data.name}
+      </h1>
+      <p class="mod-hero__summary rise" style="--rise-delay: 240ms">
+        {data.summary}
+      </p>
+      <p class="mod-hero__tagline rise" style="--rise-delay: 300ms">
+        {data.tagline}
+      </p>
+      <div class="mod-hero__meta rise" style="--rise-delay: 360ms">
+        <TargetPills mod={mod} />
+        <ModLinks mod={mod} />
+      </div>
+    </div>
+    <figure class="plate mod-hero__cover rise" style="--rise-delay: 200ms">
+      <Image
+        src={data.cover}
+        alt={data.coverAlt}
+        widths={[480, 768, 1024, 1440, 1920]}
+        sizes="(min-width: 64rem) 40rem, 100vw"
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </section>
+
+  <div class="container mod-body">
+    <article class="prose">
+      <Content />
+    </article>
+    <aside class="mod-aside" aria-label="Good to know">
+      {data.facts.length > 0 && (
+        <section class="panel mod-aside__card" aria-labelledby="facts-title">
+          <h2 id="facts-title">Good to know</h2>
+          <dl class="facts">
+            {data.facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <section class="panel mod-aside__card" aria-labelledby="guide-title">
+        <h2 id="guide-title">Every detail on GitHub</h2>
+        <p>
+          Step-by-step install and uninstall, settings, compatibility and the technical sheet live
+          in the repository.
+        </p>
+        <div class="mod-aside__links">
+          <Plaque href={`${data.github}#install`} tone="secondary" size="small" external>
+            Full install guide
+          </Plaque>
+          <Plaque href={releasesUrl(mod)} tone="quiet" size="small" external>
+            Latest release and tool
+          </Plaque>
+          <Plaque href={`${data.github}/issues`} tone="quiet" size="small" external>
+            Report an issue
+          </Plaque>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="hunter-divider" aria-hidden="true">
+    <span class="hunter-divider__mark"></span>
+  </div>
+
+  <div class="section container">
+    <CompanionSection mods={mods} />
+  </div>
+
+  <OtherMods current={mod} mods={mods} />
+</BaseLayout>
+
+<style lang="scss">
+  $two-columns: 64rem;
+
+  .breadcrumbs {
+    padding-block: var(--space-5) 0;
+
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-sm);
+      color: var(--color-ash);
+    }
+
+    li + li::before {
+      content: '/';
+      margin-right: var(--space-2);
+      color: var(--color-stone-4);
+    }
+
+    a {
+      color: var(--color-zone);
+    }
+  }
+
+  .mod-hero {
+    display: grid;
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: var(--space-6) var(--space-8);
+
+    @media (min-width: $two-columns) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+
+    h1 {
+      margin: var(--space-4) 0 var(--space-4);
+      font-size: clamp(2.5rem, 5vw, var(--text-hero));
+      line-height: 1.04;
+    }
+  }
+
+  .mod-hero__text {
+    display: grid;
+    justify-items: start;
+  }
+
+  .mod-hero__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .mod-hero__summary {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-md);
+    line-height: 1.6;
+    color: var(--color-text-lore);
+  }
+
+  .mod-hero__tagline {
+    margin-bottom: var(--space-5);
+    padding-left: var(--space-4);
+    border-left: 1px solid rgba(var(--color-gold-rgb), 0.6);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    color: var(--color-bone);
+  }
+
+  .mod-hero__meta {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .mod-body {
+    display: grid;
+    gap: var(--space-7);
+    padding-bottom: var(--space-8);
+
+    @media (min-width: $two-columns) {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      align-items: start;
+    }
+  }
+
+  .mod-aside {
+    display: grid;
+    gap: var(--space-5);
+
+    @media (min-width: $two-columns) {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-5));
+    }
+  }
+
+  .mod-aside__card {
+    padding: var(--space-5);
+
+    h2 {
+      margin: 0 0 var(--space-4);
+      font-size: var(--text-md);
+    }
+
+    p {
+      font-size: var(--text-sm);
+      color: var(--color-text-lore);
+    }
+  }
+
+  .mod-aside__links {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+
+    dt {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-eyebrow);
+      color: var(--color-gold-sheen);
+    }
+
+    dd {
+      margin: var(--space-1) 0 0;
+      font-size: var(--text-sm);
+      line-height: var(--leading-body);
+      color: var(--color-text-lore);
+    }
+  }
+
+  // The mod's text, from its Markdown file: headings, paragraphs and its plates.
+  .prose {
+    max-width: var(--container-text);
+
+    :global(h2) {
+      margin: var(--space-7) 0 var(--space-4);
+      font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    :global(p),
+    :global(li) {
+      color: var(--color-text-lore);
+      line-height: var(--leading-lore);
+    }
+
+    :global(strong) {
+      color: var(--color-bone);
+      font-weight: var(--weight-body);
+    }
+
+    :global(ul) {
+      padding-left: var(--space-5);
+    }
+
+    :global(li + li) {
+      margin-top: var(--space-2);
+    }
+
+    :global(li::marker) {
+      color: var(--color-gold);
+    }
+
+    // A plate in the text: the frame of the game's pictures, full measure.
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-block: var(--space-6);
+      border: var(--border-gold);
+      box-shadow: var(--shadow-lifted);
+    }
+  }
+</style>

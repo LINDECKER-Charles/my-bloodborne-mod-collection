@@ -1,0 +1,76 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import shipporiUrl from '../styles/design-system/assets/fonts/shippori-mincho-b1-500-normal-latin.woff2?url';
+import spectralUrl from '../styles/design-system/assets/fonts/spectral-400-normal-latin.woff2?url';
+import { SITE } from '../data/site';
+import { absoluteUrl, withBase } from '../lib/url';
+
+/** Everything a search engine or a link preview reads: title, description, canonical URL,
+ * Open Graph and Twitter cards, structured data. */
+interface Props {
+  title: string;
+  description: string;
+  image: ImageMetadata;
+  imageAlt: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  type = 'website',
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const canonical = absoluteUrl(Astro.url.pathname, Astro.site);
+// 1200 px wide, the size every preview card reads; JPEG, the format they all accept.
+const preview = await getImage({ src: image, width: 1200, format: 'jpeg', quality: 82 });
+const previewUrl = absoluteUrl(preview.src, Astro.site);
+const previewHeight = Math.round((1200 * image.height) / image.width);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta name="theme-color" content={SITE.themeColor} />
+<meta name="color-scheme" content="dark" />
+<meta name="generator" content={Astro.generator} />
+
+<link rel="icon" type="image/png" sizes="32x32" href={withBase('favicon-32.png')} />
+<link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
+<link rel="sitemap" href={withBase('sitemap-index.xml')} />
+<link rel="preload" href={shipporiUrl} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={spectralUrl} as="font" type="font/woff2" crossorigin />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.ogLocale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={previewUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content={String(previewHeight)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={previewUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+{jsonLd && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}
+  />
+)}

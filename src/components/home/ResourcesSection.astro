@@ -1,0 +1,83 @@
+---
+import { LIBRARIES, RUNTIMES, type Resource } from '../../data/site';
+
+/** What the mods are built on, and what they run on. */
+const groups: readonly { id: string; title: string; note: string; items: readonly Resource[] }[] = [
+  {
+    id: 'libraries',
+    title: 'Libraries',
+    note: 'The building blocks shared by every mod, open source under the MIT license.',
+    items: LIBRARIES,
+  },
+  {
+    id: 'runtimes',
+    title: 'Where the mods run',
+    note: 'Third-party projects, not affiliated with this collection.',
+    items: RUNTIMES,
+  },
+];
+---
+
+<div class="resources">
+  {groups.map((group) => (
+    <section class="resources__group" aria-labelledby={`${group.id}-title`}>
+      <h3 id={`${group.id}-title`}>{group.title}</h3>
+      <p class="resources__note">{group.note}</p>
+      <ul>
+        {group.items.map((item) => (
+          <li class="panel resources__item">
+            <a href={item.url} rel="noopener">
+              {item.name}
+            </a>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style lang="scss">
+  .resources {
+    display: grid;
+    gap: var(--space-7);
+
+    @media (min-width: 56rem) {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .resources__group {
+    h3 {
+      margin: 0 0 var(--space-2);
+    }
+
+    ul {
+      display: grid;
+      gap: var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .resources__note {
+    margin-bottom: var(--space-5);
+    color: var(--color-ash);
+  }
+
+  .resources__item {
+    padding: var(--space-5);
+
+    a {
+      font-family: var(--font-display);
+      font-size: var(--text-md);
+    }
+
+    p {
+      margin: var(--space-2) 0 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-lore);
+    }
+  }
+</style>
