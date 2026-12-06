@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { categoryPaths } from '../../lib/paths';
+import CategoryPage from '../../views/CategoryPage.astro';
+
+export const getStaticPaths = (() => categoryPaths('en')) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { catalog, group } = Astro.props;
+---
+
+<CategoryPage locale="en" catalog={catalog} group={group} />

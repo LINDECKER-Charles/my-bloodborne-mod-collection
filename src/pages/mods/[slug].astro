@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { modPaths } from '../../lib/paths';
+import ModPage from '../../views/ModPage.astro';
+
+export const getStaticPaths = (() => modPaths('en')) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { catalog, mod } = Astro.props;
+---
+
+<ModPage locale="en" catalog={catalog} mod={mod} />

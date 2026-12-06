@@ -1,0 +1,7 @@
+dist
+.astro
+node_modules
+package-lock.json
+README.md
+# Vendored verbatim from Bloodborne Legendary Run: reformatting would break the next re-sync.
+src/styles/design-system

@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import preview from '../assets/companion/legendary-run.webp';
+import logo from '../assets/brand/blr-logo.png';
+import { COMPANION } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import Plaque from './ui/Plaque.astro';
+
+/** Bloodborne Legendary Run: the guide and tracker whose Windows app installs and updates part
+ * of the collection. Which mods, each mod's page says: this section names none, so it holds
+ * however many there are. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui(locale).companion;
+---
+
+<section class="companion" id="companion" aria-labelledby="companion-title">
+  <div class="companion__text">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <div class="companion__title">
+      <Image src={logo} alt="" width={72} height={72} />
+      <h2 id="companion-title">{COMPANION.name}</h2>
+    </div>
+    <p class="companion__lead">{t.lead}</p>
+    <p>{t.text}</p>
+    <div class="actions">
+      <Plaque href={COMPANION.download(locale)} tone="primary" icon="download" external>
+        {t.download}
+      </Plaque>
+      <Plaque href={COMPANION.website(locale)} tone="secondary" external>
+        {t.website}
+      </Plaque>
+      <Plaque href={COMPANION.nexus} tone="quiet" external>
+        {t.nexus}
+      </Plaque>
+    </div>
+    <p class="companion__platforms">{t.platforms}</p>
+  </div>
+  <figure class="plate companion__preview">
+    <Image
+      src={preview}
+      alt={t.previewAlt}
+      widths={[480, 768, 1024, 1440]}
+      sizes="(min-width: 64rem) 40rem, 100vw"
+      format="webp"
+      quality={82}
+    />
+  </figure>
+</section>
+
+<style lang="scss">
+  $two-columns: 64rem;
+
+  .companion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+
+    @media (min-width: $two-columns) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .companion__text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+
+    p {
+      margin: 0;
+      color: var(--color-text-lore);
+    }
+  }
+
+  .companion__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+
+    img {
+      filter: drop-shadow(0 0 12px rgba(var(--color-gold-rgb), 0.3));
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(var(--text-lg), 3.4vw, var(--text-2xl));
+    }
+  }
+
+  .companion__text .companion__lead {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    color: var(--color-bone);
+  }
+
+  .companion__text .companion__platforms {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-ash);
+  }
+</style>

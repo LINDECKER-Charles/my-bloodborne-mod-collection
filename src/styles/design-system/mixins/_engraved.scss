@@ -1,0 +1,22 @@
+// L'ornement des plaques : partagé par l'application (plaque « Rejoindre ») et le site du bot
+// (ses boutons). Aucune URL ici : le site l'embarque avec le design system, sans icône.
+
+/// Quatre coins gravés en filets d'un pixel. Encre, longueur et retrait se lisent dans
+/// --plaque-ink, --plaque-corner et --plaque-inset : à poser dans un pseudo-élément.
+@mixin engraved-corners {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--plaque-inset);
+  background:
+    linear-gradient(var(--plaque-ink) 0 0) top left / var(--plaque-corner) 1px,
+    linear-gradient(var(--plaque-ink) 0 0) top left / 1px var(--plaque-corner),
+    linear-gradient(var(--plaque-ink) 0 0) top right / var(--plaque-corner) 1px,
+    linear-gradient(var(--plaque-ink) 0 0) top right / 1px var(--plaque-corner),
+    linear-gradient(var(--plaque-ink) 0 0) bottom left / var(--plaque-corner) 1px,
+    linear-gradient(var(--plaque-ink) 0 0) bottom left / 1px var(--plaque-corner),
+    linear-gradient(var(--plaque-ink) 0 0) bottom right / var(--plaque-corner) 1px,
+    linear-gradient(var(--plaque-ink) 0 0) bottom right / 1px var(--plaque-corner);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}

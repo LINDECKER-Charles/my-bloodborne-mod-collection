@@ -1,0 +1,66 @@
+---
+import Plaque from '../components/ui/Plaque.astro';
+import { SITE } from '../data/site';
+import { DEFAULT_LOCALE, LOCALES } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalog } from '../lib/catalog';
+import { alternates, homePath } from '../lib/url';
+
+// GitHub Pages serves this single page for every missing path, whatever its language: it says
+// so in each language, the default one first.
+const locale = DEFAULT_LOCALE;
+const t = ui(locale);
+const [featured] = (await getCatalog(locale)).mods;
+if (!featured) throw new Error('The collection holds no mod: src/content/mods/ is empty.');
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t.notFound.title} | ${SITE.name}`}
+  description={t.notFound.description}
+  image={featured.data.banner}
+  imageAlt={featured.text.bannerAlt}
+  alternates={alternates((each) => homePath(each))}
+  noindex
+>
+  <section class="container section not-found" aria-labelledby="not-found-title">
+    <p class="eyebrow">404</p>
+    <h1 id="not-found-title">{t.notFound.heading}</h1>
+    {LOCALES.map((each) => (
+      <div class="not-found__language" lang={each}>
+        <p>{ui(each).notFound.text}</p>
+        <Plaque href={homePath(each)} tone={each === locale ? 'primary' : 'quiet'}>
+          {ui(each).notFound.back}
+        </Plaque>
+      </div>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    min-height: 50vh;
+    align-content: center;
+    text-align: center;
+  }
+
+  .not-found h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, var(--text-hero));
+  }
+
+  .not-found__language {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+
+  .not-found__language p {
+    margin: 0;
+    color: var(--color-text-lore);
+  }
+</style>

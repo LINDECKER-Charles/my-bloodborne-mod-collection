@@ -1,0 +1,105 @@
+name: pages
+
+# Builds the Astro site and deploys it to GitHub Pages.
+# Every run builds, type-checks and tests the site; a push to main or a manual run also deploys it.
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+#
+# The site's origin and base path come from Pages itself (configure-pages), so adding a
+# custom domain in the Pages settings needs no change to the code.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  build:
+    name: build site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Formatting
+        run: npm run lint
+
+      - name: Setup Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      # A custom domain gives an empty base path, which must reach the build as is: the
+      # pull-request build sets nothing, and astro.config.mjs falls back to the project site.
+      - name: Build
+        if: github.event_name != 'pull_request'
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Build (pull request)
+        if: github.event_name == 'pull_request'
+        run: npm run build
+
+      # Every built page, at six widths: nothing may overflow. Runs on dist/ as it will be deployed.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Overflow tests
+        run: npm test
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: overflow-failures
+          path: test-results/
+          retention-days: 7
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  deploy:
+    name: deploy to pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

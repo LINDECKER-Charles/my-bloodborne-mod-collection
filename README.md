@@ -124,6 +124,36 @@ Third-party projects, not affiliated with this collection.
 | **[bbport](https://github.com/Supermedo/bloodborne_pc)** | Bloodborne PC port |
 | **[shadPS4](https://github.com/shadps4-emu/shadPS4)** | PS4 emulator |
 
+## Website
+
+This repository also holds the collection's showcase site: [Astro](https://astro.build), static, in English and
+French, deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
+`main`.
+
+| Where | What |
+|---|---|
+| `src/content/mods/<id>/` | One folder per mod: `mod.yaml` (category, order, links, targets, pictures), `en.md` and `fr.md` (texts), and its pictures. The folder name is the mod's URL. |
+| `src/data/categories.ts` | The categories, in their order, with their names and intros in each language. |
+| `src/i18n/` | The languages and the interface strings. English is served at the root, French under `/fr/`. |
+| `src/assets/` | The site's own pictures, with every picture's source in [`src/assets/CREDITS.md`](src/assets/CREDITS.md). |
+| `src/styles/design-system/` | The Bloodborne Legendary Run design system, copied as is: see its [README](src/styles/design-system/README.md). |
+| `tests/` | Playwright: every page of the built site, at six widths from 320 to 1440 px, must not overflow. |
+
+**Add a mod**: copy a mod folder, rename it, fill in `mod.yaml`, `en.md` and `fr.md`, swap the pictures. The build
+fails if a language is missing or a text is too long. **Add a category**: add its id to `CATEGORY_IDS` and its
+definition in `src/data/categories.ts`, then use the id in `mod.yaml`.
+
+```sh
+npm ci
+npm run dev       # http://localhost:4321/my-bloodborne-mod-collection/
+npm run check     # types and content schema
+npm run build     # dist/, under the GitHub Pages base path
+npm test          # overflow checks on dist/ (build first; npx playwright install chromium once)
+```
+
+`SITE_URL` and `BASE_PATH` override the origin and base path (`BASE_PATH=` for a custom domain); the workflow takes
+both from GitHub Pages. The tests serve `dist/` themselves, with its `404.html`, under the base path it was built for.
+
 ---
 
 <sub>Unofficial fan project, not affiliated with or endorsed by FromSoftware or Sony Interactive Entertainment.

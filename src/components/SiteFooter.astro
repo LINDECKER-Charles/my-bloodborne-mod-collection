@@ -1,0 +1,80 @@
+---
+import { COMPANION, NEXUS_GAME, SITE } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+
+/** Who made it, where it lives, and the fan-content notice the game's imagery requires. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui(locale).footer;
+const credits = `${SITE.repository}/blob/main/src/assets/CREDITS.md`;
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="hunter-divider" aria-hidden="true">
+      <span class="hunter-divider__mark"></span>
+    </div>
+    <nav class="site-footer__links" aria-label={t.elsewhere}>
+      <a href={COMPANION.website(locale)} rel="noopener">
+        {COMPANION.name}
+      </a>
+      <a href={NEXUS_GAME} rel="noopener">
+        {t.nexus}
+      </a>
+      <a href={SITE.repository} rel="noopener">
+        {t.repository}
+      </a>
+      <a href={credits} rel="noopener">
+        {t.credits}
+      </a>
+    </nav>
+    <p class="site-footer__notice">{t.notice}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-8);
+    padding-block: var(--space-7) var(--space-8);
+    border-top: 1px solid var(--filet-faint);
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35));
+  }
+
+  .site-footer__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    text-align: center;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-target);
+    color: var(--color-zone);
+  }
+
+  .site-footer__links a:hover {
+    color: var(--color-bone);
+  }
+
+  .site-footer__notice {
+    max-width: var(--container-text);
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-body);
+    color: var(--color-ash-dim);
+  }
+</style>

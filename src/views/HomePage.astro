@@ -1,0 +1,107 @@
+---
+import { getImage } from 'astro:assets';
+import logo from '../assets/brand/blr-logo.png';
+import CompanionSection from '../components/CompanionSection.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import ResourcesSection from '../components/home/ResourcesSection.astro';
+import CategoryNav from '../components/mods/CategoryNav.astro';
+import CategorySection from '../components/mods/CategorySection.astro';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCatalog } from '../lib/catalog';
+import { homeGraph } from '../lib/structured-data';
+import { absoluteUrl, alternates, homePath, modPath } from '../lib/url';
+
+/** The home page in one language: the promise, the mods by category, the companion app. */
+interface Props {
+  locale: Locale;
+}
+
+/** Cards per category on the home page: two rows on a wide screen. Its page lists them all. */
+const CARDS_PER_CATEGORY = 6;
+
+const { locale } = Astro.props;
+const t = ui(locale);
+const catalog = await getCatalog(locale);
+const [featured] = catalog.mods;
+if (!featured) throw new Error('The collection holds no mod: src/content/mods/ is empty.');
+
+const logoImage = await getImage({ src: logo, width: 512, format: 'png' });
+const jsonLd = homeGraph({
+  locale,
+  url: absoluteUrl(homePath(locale), Astro.site),
+  title: t.site.title,
+  description: t.site.description,
+  logoUrl: absoluteUrl(logoImage.src, Astro.site),
+  mods: catalog.mods.map((mod) => ({
+    name: mod.data.name,
+    url: absoluteUrl(modPath(locale, mod.id), Astro.site),
+  })),
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.site.title}
+  description={t.site.description}
+  image={featured.data.banner}
+  imageAlt={featured.text.bannerAlt}
+  alternates={alternates((each) => homePath(each))}
+  jsonLd={jsonLd}
+>
+  <HomeHero locale={locale} />
+
+  <section class="section catalog" id="mods" aria-labelledby="mods-title">
+    <div class="container catalog__inner">
+      <header class="section-heading">
+        <p class="section-heading__eyebrow">{t.catalog.eyebrow}</p>
+        <h2 id="mods-title">{t.catalog.title}</h2>
+      </header>
+      {catalog.groups.length > 1 && (
+        <CategoryNav
+          groups={catalog.groups}
+          locale={locale}
+          hrefOf={(group) => `#category-${group.category.id}`}
+        />
+      )}
+      {catalog.groups.map((group) => (
+        <CategorySection group={group} locale={locale} limit={CARDS_PER_CATEGORY} />
+      ))}
+    </div>
+  </section>
+
+  <div class="hunter-divider" aria-hidden="true">
+    <span class="hunter-divider__mark"></span>
+  </div>
+
+  <div class="section container">
+    <CompanionSection locale={locale} />
+  </div>
+
+  <section class="section resources-section" id="resources" aria-labelledby="resources-title">
+    <div class="container">
+      <header class="section-heading">
+        <p class="section-heading__eyebrow">{t.resources.eyebrow}</p>
+        <h2 id="resources-title">{t.resources.title}</h2>
+      </header>
+      <ResourcesSection locale={locale} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .catalog,
+  .resources-section {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .catalog__inner {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .catalog__inner .section-heading {
+    margin-bottom: 0;
+  }
+</style>

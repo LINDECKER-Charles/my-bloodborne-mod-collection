@@ -1,0 +1,33 @@
+---
+import { COMPANION } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import type { LocalizedMod } from '../../lib/catalog';
+import Plaque from '../ui/Plaque.astro';
+
+/** The three ways to a mod: download it on Nexus Mods, its source and tool on GitHub, and
+ * Bloodborne Legendary Run. Its Windows app installs and updates the mods its Modding page
+ * carries; for the others the link presents the companion app, and never claims it manages them. */
+interface Props {
+  mod: LocalizedMod;
+  locale: Locale;
+}
+
+const { mod, locale } = Astro.props;
+const t = ui(locale).links;
+const companion = mod.data.companion
+  ? { href: COMPANION.download(locale), label: t.companionManages(COMPANION.name) }
+  : { href: COMPANION.website(locale), label: t.companionApp(COMPANION.name) };
+---
+
+<div class="actions">
+  <Plaque href={mod.data.nexus} tone="primary" icon="download" external>
+    {t.nexus}
+  </Plaque>
+  <Plaque href={mod.data.github} tone="secondary" icon="code" external>
+    {t.github}
+  </Plaque>
+  <Plaque href={companion.href} tone="quiet" icon="lantern" external>
+    {companion.label}
+  </Plaque>
+</div>

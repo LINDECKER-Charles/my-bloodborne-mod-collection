@@ -1,0 +1,33 @@
+---
+import type { Locale } from '../../i18n/locales';
+import type { LocalizedMod } from '../../lib/catalog';
+import ModCard from './ModCard.astro';
+
+/** Mods as cards: as many columns as the width holds, each card the same width whatever the
+ * count, so one mod and forty read alike. */
+interface Props {
+  mods: readonly LocalizedMod[];
+  locale: Locale;
+  headingLevel: 'h2' | 'h3' | 'h4';
+}
+
+const { mods, locale, headingLevel } = Astro.props;
+---
+
+<ul class="mod-grid">
+  {mods.map((mod) => (
+    <ModCard mod={mod} locale={locale} headingLevel={headingLevel} />
+  ))}
+</ul>
+
+<style>
+  .mod-grid {
+    display: grid;
+    /* Three columns on a wide screen: the banners stay large enough to read. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

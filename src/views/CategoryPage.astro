@@ -1,0 +1,110 @@
+---
+import CategoryNav from '../components/mods/CategoryNav.astro';
+import ModGrid from '../components/mods/ModGrid.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import { SITE } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Catalog, CategoryGroup } from '../lib/catalog';
+import { categoryGraph } from '../lib/structured-data';
+import { absoluteUrl, alternates, categoryPath, homePath, modPath } from '../lib/url';
+
+/** Every mod of one category, in one language. */
+interface Props {
+  locale: Locale;
+  catalog: Catalog;
+  group: CategoryGroup;
+}
+
+const { locale, catalog, group } = Astro.props;
+const { category, mods } = group;
+const t = ui(locale);
+const name = category.name[locale];
+const [featured] = mods;
+if (!featured) throw new Error(`Category ${category.id} holds no mod: it should have no page.`);
+const others = catalog.groups.filter((other) => other.category.id !== category.id);
+
+const jsonLd = categoryGraph({
+  locale,
+  url: absoluteUrl(categoryPath(locale, category.id), Astro.site),
+  title: name,
+  description: category.description[locale],
+  home: { name: SITE.name, url: absoluteUrl(homePath(locale), Astro.site) },
+  mods: mods.map((mod) => ({
+    name: mod.data.name,
+    url: absoluteUrl(modPath(locale, mod.id), Astro.site),
+  })),
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.category.title(name)}
+  description={category.description[locale]}
+  image={featured.data.banner}
+  imageAlt={featured.text.bannerAlt}
+  alternates={alternates((each) => categoryPath(each, category.id))}
+  jsonLd={jsonLd}
+>
+  <Breadcrumbs
+    locale={locale}
+    trail={[{ label: t.nav.mods, href: homePath(locale, 'mods') }]}
+    current={name}
+  />
+
+  <section class="container category-page" aria-labelledby="category-title">
+    <header class="section-heading">
+      <p class="section-heading__eyebrow">{t.category.eyebrow}</p>
+      <h1 id="category-title">{name}</h1>
+      <p class="section-heading__intro">
+        {category.intro[locale]}
+        <span class="category-page__count">{t.catalog.count(mods.length)}</span>
+      </p>
+    </header>
+    <ModGrid mods={mods} locale={locale} headingLevel="h2" />
+  </section>
+
+  {others.length > 0 && (
+    <section class="container category-page__others" aria-labelledby="others-title">
+      <h2 id="others-title">{t.category.others}</h2>
+      <CategoryNav
+        groups={others}
+        locale={locale}
+        hrefOf={(other) => categoryPath(locale, other.category.id)}
+        label={t.category.others}
+      />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .category-page h1 {
+    font-size: clamp(2.2rem, 4.6vw, var(--text-hero));
+    line-height: 1.06;
+  }
+
+  .category-page__count {
+    margin-left: var(--space-3);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-gold-sheen);
+    white-space: nowrap;
+  }
+
+  .category-page__others {
+    display: grid;
+    gap: var(--space-5);
+    padding-bottom: var(--space-6);
+  }
+
+  .category-page__others h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+
+/** Where the page sits: its parents as links, then itself. */
+interface Props {
+  locale: Locale;
+  trail: readonly { label: string; href: string }[];
+  current: string;
+}
+
+const { locale, trail, current } = Astro.props;
+---
+
+<nav class="container breadcrumbs" aria-label={ui(locale).site.breadcrumb}>
+  <ol>
+    {trail.map((step) => (
+      <li>
+        <a href={step.href}>{step.label}</a>
+      </li>
+    ))}
+    <li aria-current="page">{current}</li>
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    padding-block: var(--space-5) 0;
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-ash);
+  }
+
+  .breadcrumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--color-stone-4);
+  }
+
+  .breadcrumbs a {
+    color: var(--color-zone);
+  }
+</style>

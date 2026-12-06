@@ -1,0 +1,23 @@
+// The site's tokens, composed from the design system's: same as the Bloodborne Legendary Run
+// sites, so a hunter moving between them never changes world.
+:root {
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --header-height: 4rem;
+  --container-wide: 76rem;
+
+  // Stone under a veil of night, never a light flat surface.
+  --surface-panel:
+    linear-gradient(180deg, rgba(var(--color-stone-rgb), 0.22), rgba(var(--color-char-rgb), 0.16)),
+    rgba(12, 14, 15, 0.86);
+  --surface-raised:
+    linear-gradient(180deg, rgba(var(--color-stone-rgb), 0.34), rgba(var(--color-char-rgb), 0.22)),
+    rgba(12, 14, 15, 0.9);
+  --surface-sunken: rgba(0, 0, 0, 0.42);
+  --border-panel: 1px solid var(--filet);
+  --border-panel-strong: 1px solid rgba(var(--color-bone-rgb), 0.26);
+  --shadow-raised: var(--edge-engraved), var(--shadow-panel);
+  --shadow-lifted: var(--edge-engraved), var(--shadow-deep);
+
+  // The gold rule of section eyebrows.
+  --rule-gold: linear-gradient(90deg, rgba(var(--color-gold-rgb), 0.7), transparent);
+}
