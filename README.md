@@ -124,6 +124,27 @@ Third-party projects, not affiliated with this collection.
 | **[bbport](https://github.com/Supermedo/bloodborne_pc)** | Bloodborne PC port |
 | **[shadPS4](https://github.com/shadps4-emu/shadPS4)** | PS4 emulator |
 
+## Website
+
+This repository also holds the collection's showcase site: [Astro](https://astro.build), static, deployed to
+GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`.
+
+| Where | What |
+|---|---|
+| `src/content/mods/*.md` | One file per mod: texts, links, targets and pictures, checked by the schema of `src/content.config.ts`. Adding a mod is adding a file. |
+| `src/assets/` | The pictures, with their sources in [`src/assets/CREDITS.md`](src/assets/CREDITS.md). |
+| `src/styles/design-system/` | The Bloodborne Legendary Run design system, copied as is: see its [README](src/styles/design-system/README.md). |
+
+```sh
+npm ci
+npm run dev       # http://localhost:4321/my-bloodborne-mod-collection/
+npm run check     # types and content schema
+npm run build     # dist/, under the GitHub Pages base path
+```
+
+`SITE_URL` and `BASE_PATH` override the origin and base path (`BASE_PATH=` for a custom domain); the workflow takes
+both from GitHub Pages.
+
 ---
 
 <sub>Unofficial fan project, not affiliated with or endorsed by FromSoftware or Sony Interactive Entertainment.
