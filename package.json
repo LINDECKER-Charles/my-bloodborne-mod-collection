@@ -1,0 +1,33 @@
+{
+  "name": "bloodborne-mod-collection-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Showcase site of the Bloodborne mods by Bloodborne Legendary Run, built with Astro for GitHub Pages.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier --write .",
+    "lint": "prettier --check ."
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "sass": "1.108.2",
+    "sharp": "0.35.5",
+    "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
+  }
+}
