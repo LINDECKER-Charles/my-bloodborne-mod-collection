@@ -5,7 +5,7 @@
 <h1 align="center">Bloodborne Mod Collection</h1>
 
 <p align="center">
-  <i>Every Bloodborne mod released by <a href="https://bloodborne-legendary-run.com/en">Bloodborne Legendary Run</a>, in one place.</i>
+  <i>The Bloodborne mods by <a href="https://bloodborne-legendary-run.com/en">Bloodborne Legendary Run</a> published on Nexus Mods, in one place.</i>
 </p>
 
 <p align="center">
@@ -119,7 +119,7 @@ The building blocks shared by every mod above, open source under the MIT license
 
 Third-party projects, not affiliated with this collection.
 
-| Project | |
+| Project | What it is |
 |---|---|
 | **[bbport](https://github.com/Supermedo/bloodborne_pc)** | Bloodborne PC port |
 | **[shadPS4](https://github.com/shadps4-emu/shadPS4)** | PS4 emulator |
