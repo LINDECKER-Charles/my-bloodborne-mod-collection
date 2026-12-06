@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
-    "lint": "prettier --check ."
+    "lint": "prettier --check .",
+    "test": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.64.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "sass": "1.108.2",
