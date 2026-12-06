@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import { COMPANION } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import { installGuideUrl, releasesUrl, type LocalizedMod } from '../../lib/catalog';
+import type { IconName } from '../ui/Icon.astro';
+import Plaque from '../ui/Plaque.astro';
+
+/** The ways to install a mod, each with where to get it; the README holds every step. The
+ * companion app only appears for the mods its Modding page carries. */
+interface Props {
+  mod: LocalizedMod;
+  locale: Locale;
+}
+
+interface Method {
+  readonly title: string;
+  readonly html: string;
+  readonly href: string;
+  readonly action: string;
+  readonly icon: IconName;
+  readonly tone: 'primary' | 'secondary' | 'quiet';
+}
+
+const { mod, locale } = Astro.props;
+const { data, text } = mod;
+const t = ui(locale);
+
+const methods: readonly Method[] = [
+  {
+    title: t.install.ready.title,
+    html: t.install.ready.html,
+    href: data.nexus,
+    action: t.install.ready.action,
+    icon: 'download',
+    tone: 'primary',
+  },
+  {
+    title: t.install.tool.title,
+    html: t.install.tool.html,
+    href: releasesUrl(data),
+    action: t.install.tool.action,
+    icon: 'code',
+    tone: 'secondary',
+  },
+  ...(data.companion
+    ? [
+        {
+          title: t.install.companion.title(COMPANION.name),
+          html: t.install.companion.html,
+          href: COMPANION.download(locale),
+          action: t.install.companion.action,
+          icon: 'download',
+          tone: 'secondary',
+        } satisfies Method,
+      ]
+    : []),
+];
+---
+
+<div class="install">
+  <figure class="plate">
+    <Image
+      src={data.install}
+      alt={text.installAlt}
+      widths={[480, 768, 1024, 1440]}
+      sizes="(min-width: 64rem) 48rem, 100vw"
+      format="webp"
+      quality={80}
+    />
+  </figure>
+  <ol class="install__methods">
+    {methods.map((method) => (
+      <li class="panel install__method">
+        <h3>{method.title}</h3>
+        <p set:html={method.html} />
+        <Plaque href={method.href} tone={method.tone} icon={method.icon} size="small" external>
+          {method.action}
+        </Plaque>
+      </li>
+    ))}
+  </ol>
+  <Plaque href={installGuideUrl(data, locale)} tone="quiet" size="small" external>
+    {t.mod.guide}
+  </Plaque>
+</div>
+
+<style lang="scss">
+  .install {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+
+    .plate {
+      justify-self: stretch;
+    }
+  }
+
+  .install__methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4);
+    justify-self: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .install__method {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+
+    h3 {
+      margin: 0;
+      font-size: var(--text-md);
+    }
+
+    p {
+      margin: 0;
+      font-size: var(--text-sm);
+      line-height: var(--leading-body);
+      color: var(--color-text-lore);
+    }
+
+    :global(strong) {
+      color: var(--color-bone);
+      font-weight: var(--weight-body);
+    }
+  }
+</style>

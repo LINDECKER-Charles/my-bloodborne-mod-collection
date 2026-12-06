@@ -1,20 +1,24 @@
 ---
-import { TARGET_STATUS_LABEL, type Mod } from '../../lib/mods';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import type { LocalizedMod } from '../../lib/catalog';
 
 /** Where the mod runs, each target with what has been confirmed in game. */
 interface Props {
-  mod: Mod;
+  mod: LocalizedMod;
+  locale: Locale;
 }
 
-const { mod } = Astro.props;
+const { mod, locale } = Astro.props;
+const t = ui(locale).targets;
 ---
 
-<ul class="targets" aria-label="Runs on">
-  <li class="pill">Patch {mod.data.patch}</li>
+<ul class="targets" aria-label={t.label}>
+  <li class="pill">{t.patch(mod.data.patch)}</li>
   {mod.data.targets.map((target) => (
     <li class:list={['pill', `pill--${target.status}`]}>
       {target.name}
-      <span class="pill__status">· {TARGET_STATUS_LABEL[target.status]}</span>
+      <span class="pill__status">· {t.status[target.status]}</span>
     </li>
   ))}
 </ul>

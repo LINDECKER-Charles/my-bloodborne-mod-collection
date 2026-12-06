@@ -1,0 +1,294 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import logo from '../assets/brand/blr-logo.png';
+import InstallMethods from '../components/mods/InstallMethods.astro';
+import ModLinks from '../components/mods/ModLinks.astro';
+import RelatedMods from '../components/mods/RelatedMods.astro';
+import TargetPills from '../components/mods/TargetPills.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Plaque from '../components/ui/Plaque.astro';
+import { SITE } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryOf, releasesUrl, type Catalog, type LocalizedMod } from '../lib/catalog';
+import { modGraph } from '../lib/structured-data';
+import { absoluteUrl, alternates, categoryPath, homePath, modPath } from '../lib/url';
+
+/** A mod's page in one language: its promise and downloads, how it works, how to install it. */
+interface Props {
+  locale: Locale;
+  catalog: Catalog;
+  mod: LocalizedMod;
+}
+
+const { locale, catalog, mod } = Astro.props;
+const { data, text } = mod;
+const t = ui(locale);
+const { category } = categoryOf(catalog, mod);
+const categoryName = category.name[locale];
+const { Content } = await render(mod.entry);
+
+const banner = await getImage({ src: data.banner, width: 1200, format: 'jpeg', quality: 82 });
+const logoImage = await getImage({ src: logo, width: 512, format: 'png' });
+const jsonLd = modGraph({
+  locale,
+  mod,
+  url: absoluteUrl(modPath(locale, mod.id), Astro.site),
+  home: { name: SITE.name, url: absoluteUrl(homePath(locale), Astro.site) },
+  category: { name: categoryName, url: absoluteUrl(categoryPath(locale, category.id), Astro.site) },
+  imageUrl: absoluteUrl(banner.src, Astro.site),
+  logoUrl: absoluteUrl(logoImage.src, Astro.site),
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.mod.title(data.name)}
+  description={text.description}
+  image={data.banner}
+  imageAlt={text.bannerAlt}
+  alternates={alternates((each) => modPath(each, mod.id))}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <Breadcrumbs
+    locale={locale}
+    trail={[
+      { label: t.nav.mods, href: homePath(locale, 'mods') },
+      { label: categoryName, href: categoryPath(locale, category.id) },
+    ]}
+    current={data.name}
+  />
+
+  <section class="container mod-hero" aria-labelledby="mod-title">
+    <div class="mod-hero__text">
+      <div class="mod-hero__head">
+        <span class="slot">
+          <Image src={data.icon} alt={text.iconAlt} width={64} height={64} loading="eager" />
+        </span>
+        <p class="eyebrow">{t.mod.eyebrow}</p>
+      </div>
+      {/* The title and the cover are painted at once: an entrance would delay the LCP. */}
+      <h1 id="mod-title">{data.name}</h1>
+      <p class="mod-hero__tagline">{text.tagline}</p>
+      <p class="mod-hero__summary">{text.summary}</p>
+      <div class="mod-hero__meta">
+        <TargetPills mod={mod} locale={locale} />
+        <ModLinks mod={mod} locale={locale} />
+      </div>
+    </div>
+    <figure class="plate mod-hero__cover">
+      <Image
+        src={data.cover}
+        alt={text.coverAlt}
+        widths={[480, 768, 1024, 1440, 1920]}
+        sizes="(min-width: 64rem) 40rem, 100vw"
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </section>
+
+  <div class="container mod-body">
+    <div class="mod-main">
+      <section aria-labelledby="how-title">
+        <h2 id="how-title">{t.mod.howItWorks}</h2>
+        <div class="prose">
+          <Content />
+        </div>
+      </section>
+      <section id="install" class="mod-install" aria-labelledby="install-title">
+        <h2 id="install-title">{t.mod.install}</h2>
+        <InstallMethods mod={mod} locale={locale} />
+      </section>
+    </div>
+    <aside class="mod-aside" aria-label={t.mod.goodToKnow}>
+      {text.facts.length > 0 && (
+        <section class="panel mod-aside__card" aria-labelledby="facts-title">
+          <h2 id="facts-title">{t.mod.goodToKnow}</h2>
+          <dl class="facts">
+            {text.facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <section class="panel mod-aside__card" aria-labelledby="github-title">
+        <h2 id="github-title">{t.mod.onGithub}</h2>
+        <div class="mod-aside__links">
+          <Plaque href={releasesUrl(data)} tone="quiet" size="small" external>
+            {t.mod.release}
+          </Plaque>
+          <Plaque href={`${data.github}/issues`} tone="quiet" size="small" external>
+            {t.mod.issue}
+          </Plaque>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="hunter-divider" aria-hidden="true">
+    <span class="hunter-divider__mark"></span>
+  </div>
+
+  <RelatedMods catalog={catalog} mod={mod} locale={locale} />
+</BaseLayout>
+
+<style lang="scss">
+  $two-columns: 64rem;
+
+  .mod-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: var(--space-6) var(--space-8);
+
+    @media (min-width: $two-columns) {
+      // Wide enough for the Nexus and GitHub plaques on one line, in every language.
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+
+    h1 {
+      margin: var(--space-4) 0 var(--space-4);
+      font-size: clamp(2.5rem, 5vw, var(--text-hero));
+      line-height: 1.04;
+    }
+  }
+
+  .mod-hero__text {
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .mod-hero__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .mod-hero__tagline {
+    margin-bottom: var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 1px solid rgba(var(--color-gold-rgb), 0.6);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    color: var(--color-bone);
+  }
+
+  .mod-hero__summary {
+    margin-bottom: var(--space-5);
+    line-height: var(--leading-lore);
+    color: var(--color-text-lore);
+  }
+
+  .mod-hero__meta {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .mod-body {
+    display: grid;
+    gap: var(--space-7);
+    padding-bottom: var(--space-8);
+
+    @media (min-width: $two-columns) {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+  }
+
+  .mod-main {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+
+    h2 {
+      margin: 0 0 var(--space-4);
+      font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+    }
+  }
+
+  .mod-install {
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+  }
+
+  .mod-aside {
+    display: grid;
+    gap: var(--space-5);
+
+    @media (min-width: $two-columns) {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-5));
+    }
+  }
+
+  .mod-aside__card {
+    padding: var(--space-5);
+
+    h2 {
+      margin: 0 0 var(--space-4);
+      font-size: var(--text-md);
+    }
+  }
+
+  .mod-aside__links {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+
+    dt {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-eyebrow);
+      color: var(--color-gold-sheen);
+    }
+
+    dd {
+      margin: var(--space-1) 0 0;
+      font-size: var(--text-sm);
+      line-height: var(--leading-body);
+      color: var(--color-text-lore);
+    }
+  }
+
+  // The mod's text, from its Markdown file: a paragraph or two, then its plates.
+  .prose {
+    max-width: var(--container-text);
+
+    :global(p) {
+      margin: 0 0 var(--space-5);
+      color: var(--color-text-lore);
+      line-height: var(--leading-lore);
+    }
+
+    :global(strong) {
+      color: var(--color-bone);
+      font-weight: var(--weight-body);
+    }
+
+    // A plate in the text: the frame of the game's pictures, full measure.
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-block: var(--space-5);
+      border: var(--border-gold);
+      box-shadow: var(--shadow-lifted);
+    }
+  }
+</style>

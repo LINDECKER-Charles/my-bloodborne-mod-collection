@@ -1,0 +1,37 @@
+---
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import { categoryOf, relatedMods, type Catalog, type LocalizedMod } from '../../lib/catalog';
+import ModGrid from './ModGrid.astro';
+
+/** At the foot of a mod's page, a few others: its own category, or else the collection. */
+interface Props {
+  catalog: Catalog;
+  mod: LocalizedMod;
+  locale: Locale;
+}
+
+const LIMIT = 3;
+
+const { catalog, mod, locale } = Astro.props;
+const t = ui(locale).mod;
+const related = relatedMods(catalog, mod, LIMIT);
+const title =
+  related.scope === 'category' ? t.moreIn(categoryOf(catalog, mod).category.name[locale]) : t.more;
+---
+
+{related.mods.length > 0 && (
+  <section class="section container" aria-labelledby="related-title">
+    <h2 id="related-title" class="related__title">
+      {title}
+    </h2>
+    <ModGrid mods={related.mods} locale={locale} headingLevel="h3" />
+  </section>
+)}
+
+<style>
+  .related__title {
+    margin: 0 0 var(--space-6);
+    font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+  }
+</style>

@@ -1,73 +1,124 @@
 import { COMPANION, SITE } from '../data/site';
-import { releasesUrl, type Mod } from './mods';
+import type { Locale } from '../i18n/locales';
+import { releasesUrl, type LocalizedMod } from './catalog';
 
-/** schema.org graphs: the publisher, the site, the collection, each mod and its breadcrumb. */
+/** schema.org graphs: the publisher, the site, the collection, its categories and each mod. */
 
 type JsonLd = Record<string, unknown>;
 
-const publisher = (logoUrl: string): JsonLd => ({
+export interface Link {
+  readonly name: string;
+  readonly url: string;
+}
+
+const ORGANIZATION_ID = `${COMPANION.origin}/#organization`;
+
+const publisher = (locale: Locale, logoUrl: string): JsonLd => ({
   '@type': 'Organization',
-  '@id': `${COMPANION.website}#organization`,
+  '@id': ORGANIZATION_ID,
   name: COMPANION.name,
-  url: COMPANION.website,
+  url: COMPANION.website(locale),
   logo: logoUrl,
 });
 
+const itemList = (items: readonly Link[]): JsonLd => ({
+  '@type': 'ItemList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    url: item.url,
+  })),
+});
+
+const breadcrumb = (trail: readonly Link[]): JsonLd => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((link, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: link.name,
+    item: link.url,
+  })),
+});
+
 export function homeGraph(args: {
+  locale: Locale;
   url: string;
+  title: string;
+  description: string;
   logoUrl: string;
-  mods: readonly { name: string; url: string }[];
+  mods: readonly Link[];
 }): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      publisher(args.logoUrl),
+      publisher(args.locale, args.logoUrl),
       {
         '@type': 'WebSite',
         '@id': `${args.url}#website`,
         name: SITE.name,
         url: args.url,
-        description: SITE.description,
-        inLanguage: SITE.lang,
-        publisher: { '@id': `${COMPANION.website}#organization` },
+        description: args.description,
+        inLanguage: args.locale,
+        publisher: { '@id': ORGANIZATION_ID },
       },
       {
         '@type': 'CollectionPage',
         '@id': `${args.url}#collection`,
-        name: SITE.title,
+        name: args.title,
         url: args.url,
+        inLanguage: args.locale,
         isPartOf: { '@id': `${args.url}#website` },
-        mainEntity: {
-          '@type': 'ItemList',
-          itemListElement: args.mods.map((mod, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: mod.name,
-            url: mod.url,
-          })),
-        },
+        mainEntity: itemList(args.mods),
       },
     ],
   };
 }
 
-export function modGraph(args: {
-  mod: Mod;
+export function categoryGraph(args: {
+  locale: Locale;
   url: string;
-  homeUrl: string;
+  title: string;
+  description: string;
+  home: Link;
+  mods: readonly Link[];
+}): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: args.title,
+        description: args.description,
+        url: args.url,
+        inLanguage: args.locale,
+        mainEntity: itemList(args.mods),
+      },
+      breadcrumb([args.home, { name: args.title, url: args.url }]),
+    ],
+  };
+}
+
+export function modGraph(args: {
+  locale: Locale;
+  mod: LocalizedMod;
+  url: string;
+  home: Link;
+  category: Link;
   imageUrl: string;
   logoUrl: string;
 }): JsonLd {
-  const { data } = args.mod;
+  const { data, text } = args.mod;
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'SoftwareApplication',
         name: data.name,
-        description: data.description,
+        description: text.description,
         url: args.url,
         image: args.imageUrl,
+        inLanguage: args.locale,
         applicationCategory: 'GameApplication',
         applicationSubCategory: 'Game mod',
         operatingSystem: 'Windows',
@@ -75,20 +126,14 @@ export function modGraph(args: {
           .map((target) => target.name)
           .join(' or ')}`,
         downloadUrl: data.nexus,
-        installUrl: releasesUrl(args.mod),
+        installUrl: releasesUrl(data),
         license: 'https://opensource.org/license/mit',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        author: publisher(args.logoUrl),
+        author: publisher(args.locale, args.logoUrl),
         sameAs: [data.nexus, data.github],
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: SITE.name, item: args.homeUrl },
-          { '@type': 'ListItem', position: 2, name: data.name, item: args.url },
-        ],
-      },
+      breadcrumb([args.home, args.category, { name: data.name, url: args.url }]),
     ],
   };
 }

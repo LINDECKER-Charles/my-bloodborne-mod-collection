@@ -1,0 +1,166 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '../../i18n/locales';
+import type { LocalizedMod } from '../../lib/catalog';
+import { modPath } from '../../lib/url';
+import Icon from '../ui/Icon.astro';
+
+/** A mod in a list: its banner, icon, name and promise, then its downloads. The whole card
+ * leads to its page; the two links stay their own targets. */
+interface Props {
+  mod: LocalizedMod;
+  locale: Locale;
+  headingLevel: 'h2' | 'h3' | 'h4';
+}
+
+const { mod, locale, headingLevel: Heading } = Astro.props;
+const { data, text } = mod;
+const detail = modPath(locale, mod.id);
+---
+
+<li class="mod-card panel">
+  <a class="plate mod-card__banner" href={detail} tabindex="-1" aria-hidden="true">
+    <Image
+      src={data.banner}
+      alt=""
+      widths={[360, 560, 800]}
+      sizes="(min-width: 76rem) 24rem, (min-width: 40rem) 50vw, 100vw"
+      format="webp"
+      quality={80}
+    />
+  </a>
+  <div class="mod-card__body">
+    <div class="mod-card__head">
+      <span class="slot mod-card__icon">
+        <Image src={data.icon} alt="" width={48} height={48} />
+      </span>
+      <Heading class="mod-card__name">
+        <a href={detail}>{data.name}</a>
+      </Heading>
+    </div>
+    <p class="mod-card__tagline">{text.tagline}</p>
+    <div class="mod-card__links">
+      <a class="mod-card__link" href={data.nexus} rel="noopener">
+        <Icon name="download" />
+        <span>
+          <span class="visually-hidden">{data.name} — </span>Nexus Mods
+        </span>
+      </a>
+      <a class="mod-card__link" href={data.github} rel="noopener">
+        <Icon name="code" />
+        <span>
+          <span class="visually-hidden">{data.name} — </span>GitHub
+        </span>
+      </a>
+    </div>
+  </div>
+</li>
+
+<style lang="scss">
+  .mod-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    overflow: hidden;
+    transition:
+      border-color var(--duration-base) var(--ease-ritual),
+      box-shadow var(--duration-base) var(--ease-ritual);
+
+    &:hover,
+    &:focus-within {
+      border-color: rgba(var(--color-gold-rgb), 0.45);
+    }
+  }
+
+  // Flush with the card: the panel's border is the plate's frame.
+  .mod-card__banner {
+    display: block;
+    border: 0;
+    border-bottom: var(--border-gold);
+    border-radius: 0;
+    box-shadow: none;
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+  }
+
+  .mod-card__body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+
+  .mod-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .mod-card__icon {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .mod-card__name {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.2;
+
+    a {
+      color: var(--color-bone);
+
+      // The name's link covers the card: one target for the whole of it.
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:hover {
+        color: var(--color-ember-core);
+      }
+    }
+  }
+
+  .mod-card__tagline {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-body);
+    color: var(--color-text-lore);
+  }
+
+  .mod-card__links {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .mod-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--hit-target);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-engraved);
+    color: var(--color-gold-sheen);
+
+    :global(svg) {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+
+    &:hover {
+      color: var(--color-bone);
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+name: Repair Tool
+category: items
+order: 2
+icon: ./icon.webp
+banner: ./banner.webp
+cover: ./cover.webp
+install: ./install.webp
+nexus: https://www.nexusmods.com/bloodborne/mods/858
+github: https://github.com/LINDECKER-Charles/bloodborne-mod-auto-repair-weapon
+companion: true
+patch: '1.09'
+targets:
+  - name: bbport
+    status: confirmed
+  - name: shadPS4
+    status: untested

@@ -1,6 +1,7 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { DEFAULT_LOCALE, LOCALES } from './src/i18n/locales.ts';
 
 // GitHub Pages serves the project site under /<repository>/ until a custom domain is set.
 // The deploy workflow passes the origin and base path that Pages reports, so moving to a
@@ -17,7 +18,15 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
-  integrations: [sitemap()],
+  integrations: [
+    // Each URL lists its translations: same path under each language's prefix.
+    sitemap({
+      i18n: {
+        defaultLocale: DEFAULT_LOCALE,
+        locales: Object.fromEntries(LOCALES.map((locale) => [locale, locale])),
+      },
+    }),
+  ],
   vite: {
     build: {
       // Fonts and ornaments stay files: a data: URL would bypass the browser cache.

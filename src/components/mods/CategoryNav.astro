@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import type { CategoryGroup } from '../../lib/catalog';
+
+/** The categories as engraved tabs, each with the icon of its first mod and its count. */
+interface Props {
+  groups: readonly CategoryGroup[];
+  locale: Locale;
+  /** Where each tab leads: an anchor of the same page, or the category's page. */
+  hrefOf: (group: CategoryGroup) => string;
+  label?: string;
+}
+
+const { groups, locale, hrefOf, label } = Astro.props;
+const t = ui(locale).catalog;
+---
+
+<nav class="category-nav" aria-label={label ?? t.categories}>
+  <ul>
+    {groups.map((group) => (
+      <li>
+        <a class="category-nav__item" href={hrefOf(group)}>
+          {group.mods[0] && (
+            <span class="slot category-nav__icon">
+              <Image src={group.mods[0].data.icon} alt="" width={32} height={32} />
+            </span>
+          )}
+          <span class="category-nav__name">{group.category.name[locale]}</span>
+          <span class="category-nav__count">{t.count(group.mods.length)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style lang="scss">
+  .category-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-nav__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--hit-target);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    border: var(--border-panel);
+    border-radius: var(--radius-frame);
+    background: var(--surface-panel);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-bone);
+    transition: border-color var(--duration-base) var(--ease-ritual);
+
+    &:hover {
+      border-color: rgba(var(--color-gold-rgb), 0.5);
+      color: var(--color-bone);
+      text-shadow: none;
+    }
+  }
+
+  .category-nav__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .category-nav__name {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-ui);
+  }
+
+  .category-nav__count {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-engraved);
+    color: var(--color-ash);
+    white-space: nowrap;
+  }
+</style>

@@ -2,17 +2,19 @@
 import { Image } from 'astro:assets';
 import workshop from '../../assets/backdrops/dream-workshop.webp';
 import { SITE } from '../../data/site';
-import type { Mod } from '../../lib/mods';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
 import { homePath } from '../../lib/url';
 import Plaque from '../ui/Plaque.astro';
 
-/** The opening scene: the Hunter's Dream workshop under a veil, the collection's promise on
- * the dark side, and each mod's game icon as a relic that leads to it. */
+/** The opening scene: the Hunter's Dream workshop under a veil, and the collection's promise
+ * on the dark side. Short: the mods start right under it. */
 interface Props {
-  mods: readonly Mod[];
+  locale: Locale;
 }
 
-const { mods } = Astro.props;
+const { locale } = Astro.props;
+const t = ui(locale).hero;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -28,42 +30,29 @@ const { mods } = Astro.props;
     fetchpriority="high"
   />
   <div class="container hero__inner">
-    <p class="eyebrow rise">Bloodborne · PS4 patch 1.09 · bbport &amp; shadPS4</p>
+    <p class="eyebrow rise">{t.eyebrow}</p>
     <h1 class="hero__title rise" id="hero-title" style="--rise-delay: 120ms">
       <span class="hero__kicker">{SITE.name}</span>
-      <span class="hero__headline">Fewer errands. More hunt.</span>
+      <span class="hero__headline">{t.headline}</span>
     </h1>
     <p class="hero__lead rise" style="--rise-delay: 240ms">
-      Mods for Bloodborne by {SITE.author}. Each one is ready to use for patch 1.09 on Nexus Mods,
-      and open source on GitHub with a tool that builds it from your own game.
+      {t.lead}
     </p>
     <div class="actions rise" style="--rise-delay: 360ms">
-      <Plaque href={homePath('mods')} tone="primary">
-        Browse the mods
+      <Plaque href={homePath(locale, 'mods')} tone="primary">
+        {t.browse}
       </Plaque>
-      <Plaque href={homePath('companion')} tone="quiet" icon="lantern">
-        Install them from the companion app
+      <Plaque href={homePath(locale, 'companion')} tone="quiet" icon="lantern">
+        {t.companion}
       </Plaque>
     </div>
-    <ul class="hero__relics rise" style="--rise-delay: 480ms" aria-label="The mods">
-      {mods.map((mod) => (
-        <li>
-          <a class="hero__relic" href={homePath(mod.id)}>
-            <span class="slot">
-              <Image src={mod.data.icon} alt="" width={64} height={64} />
-            </span>
-            <span>{mod.data.name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
 
 <style lang="scss">
   // Faded to transparency, not to a flat color: the moonlight and grain of the page carry on.
   $fade-out: linear-gradient(180deg, #000 62%, transparent);
-  $text-measure: 38rem;
+  $text-measure: 36rem;
 
   .hero {
     position: relative;
@@ -71,7 +60,7 @@ const { mods } = Astro.props;
     overflow: hidden;
     display: flex;
     align-items: center;
-    min-height: min(calc(100svh - var(--header-height)), 50rem);
+    min-height: min(calc(100svh - var(--header-height)), 36rem);
     padding-block: var(--space-8);
 
     &::before {
@@ -124,8 +113,10 @@ const { mods } = Astro.props;
   }
 
   .hero__headline {
-    font-size: clamp(2.6rem, 6vw, var(--text-grand));
-    line-height: 1.02;
+    // Two short lines in every language, on the dark side of the picture.
+    max-width: 11em;
+    font-size: clamp(2.4rem, 5.6vw, var(--text-grand));
+    line-height: 1.04;
     color: var(--color-bone);
     text-shadow: 0 2px 28px rgba(0, 0, 0, 0.85);
   }
@@ -136,44 +127,6 @@ const { mods } = Astro.props;
     font-size: var(--text-md);
     line-height: 1.6;
     color: var(--color-text-lore);
-  }
-
-  .hero__relics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-6);
-    margin: var(--space-7) 0 0;
-    padding: var(--space-5) 0 0;
-    border-top: 1px solid var(--filet-faint);
-    list-style: none;
-  }
-
-  .hero__relic {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: var(--hit-target);
-    font-family: var(--font-display);
-    letter-spacing: var(--tracking-ui);
-    color: var(--color-zone);
-
-    .slot {
-      width: 3.5rem;
-      height: 3.5rem;
-      transition: box-shadow var(--duration-base) var(--ease-ritual);
-    }
-
-    &:hover {
-      color: var(--color-bone);
-      text-shadow: none;
-
-      .slot {
-        box-shadow:
-          var(--edge-engraved),
-          0 0 0 3px rgba(0, 0, 0, 0.6),
-          var(--halo-lantern);
-      }
-    }
   }
 
   @media (max-width: 40rem) {

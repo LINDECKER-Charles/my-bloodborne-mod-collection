@@ -3,58 +3,47 @@ import { Image } from 'astro:assets';
 import preview from '../assets/companion/legendary-run.webp';
 import logo from '../assets/brand/blr-logo.png';
 import { COMPANION } from '../data/site';
-import type { Mod } from '../lib/mods';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
 import Plaque from './ui/Plaque.astro';
 
-/** Bloodborne Legendary Run: the guide and tracker whose Windows app installs, updates and
- * removes the mods its Modding page carries. Only those mods are named. */
+/** Bloodborne Legendary Run: the guide and tracker whose Windows app installs and updates part
+ * of the collection. Which mods, each mod's page says: this section names none, so it holds
+ * however many there are. */
 interface Props {
-  mods: readonly Mod[];
-  headingLevel?: 'h2' | 'h3';
+  locale: Locale;
 }
 
-const { mods, headingLevel: Heading = 'h2' } = Astro.props;
-const managed = mods.filter((mod) => mod.data.companion).map((mod) => mod.data.name);
-const managedList = new Intl.ListFormat('en', { type: 'conjunction' }).format(managed);
+const { locale } = Astro.props;
+const t = ui(locale).companion;
 ---
 
 <section class="companion" id="companion" aria-labelledby="companion-title">
   <div class="companion__text">
-    <p class="eyebrow">Companion app</p>
+    <p class="eyebrow">{t.eyebrow}</p>
     <div class="companion__title">
       <Image src={logo} alt="" width={72} height={72} />
-      <Heading id="companion-title">{COMPANION.name}</Heading>
+      <h2 id="companion-title">{COMPANION.name}</h2>
     </div>
-    <p class="companion__lead">A Bloodborne guide and a progress tracker for every hunter.</p>
-    <p>
-      Light up your constellation as you complete challenges, keep a separate run for each
-      character, and look up bosses, weapons, quests, Blood Gems and Chalice Dungeons in the
-      Hunter’s Guide.
-    </p>
-    {managed.length > 0 && (
-      <p>
-        On Windows, it tracks your progress from your bbport or shadPS4 saves, and its{' '}
-        <strong>Modding</strong> page installs, updates and removes {managedList} for you — no
-        archive to extract, no script to run.
-      </p>
-    )}
+    <p class="companion__lead">{t.lead}</p>
+    <p>{t.text}</p>
     <div class="actions">
-      <Plaque href={COMPANION.download} tone="primary" icon="download" external>
-        Download for Windows
+      <Plaque href={COMPANION.download(locale)} tone="primary" icon="download" external>
+        {t.download}
       </Plaque>
-      <Plaque href={COMPANION.website} tone="secondary" external>
-        Visit the website
+      <Plaque href={COMPANION.website(locale)} tone="secondary" external>
+        {t.website}
       </Plaque>
       <Plaque href={COMPANION.nexus} tone="quiet" external>
-        On Nexus Mods
+        {t.nexus}
       </Plaque>
     </div>
-    <p class="companion__platforms">Web · Windows · Android (closed beta, on invitation)</p>
+    <p class="companion__platforms">{t.platforms}</p>
   </div>
   <figure class="plate companion__preview">
     <Image
       src={preview}
-      alt="The Bloodborne Legendary Run desktop app: its canvases of challenges, a zone's loot and the titles to earn"
+      alt={t.previewAlt}
       widths={[480, 768, 1024, 1440]}
       sizes="(min-width: 64rem) 40rem, 100vw"
       format="webp"
@@ -68,8 +57,10 @@ const managedList = new Intl.ListFormat('en', { type: 'conjunction' }).format(ma
 
   .companion {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
     align-items: center;
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
 
     @media (min-width: $two-columns) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -97,7 +88,7 @@ const managedList = new Intl.ListFormat('en', { type: 'conjunction' }).format(ma
       filter: drop-shadow(0 0 12px rgba(var(--color-gold-rgb), 0.3));
     }
 
-    :is(h2, h3) {
+    h2 {
       margin: 0;
       font-size: clamp(var(--text-lg), 3.4vw, var(--text-2xl));
     }

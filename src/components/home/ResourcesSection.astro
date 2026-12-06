@@ -1,20 +1,18 @@
 ---
 import { LIBRARIES, RUNTIMES, type Resource } from '../../data/site';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
 
 /** What the mods are built on, and what they run on. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui(locale).resources;
 const groups: readonly { id: string; title: string; note: string; items: readonly Resource[] }[] = [
-  {
-    id: 'libraries',
-    title: 'Libraries',
-    note: 'The building blocks shared by every mod, open source under the MIT license.',
-    items: LIBRARIES,
-  },
-  {
-    id: 'runtimes',
-    title: 'Where the mods run',
-    note: 'Third-party projects, not affiliated with this collection.',
-    items: RUNTIMES,
-  },
+  { id: 'libraries', title: t.libraries, note: t.librariesNote, items: LIBRARIES },
+  { id: 'runtimes', title: t.runtimes, note: t.runtimesNote, items: RUNTIMES },
 ];
 ---
 
@@ -29,7 +27,7 @@ const groups: readonly { id: string; title: string; note: string; items: readonl
             <a href={item.url} rel="noopener">
               {item.name}
             </a>
-            <p>{item.text}</p>
+            <p>{item.text[locale]}</p>
           </li>
         ))}
       </ul>
@@ -54,7 +52,7 @@ const groups: readonly { id: string; title: string; note: string; items: readonl
 
     ul {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-3);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -67,7 +65,7 @@ const groups: readonly { id: string; title: string; note: string; items: readonl
   }
 
   .resources__item {
-    padding: var(--space-5);
+    padding: var(--space-4) var(--space-5);
 
     a {
       font-family: var(--font-display);
@@ -75,7 +73,7 @@ const groups: readonly { id: string; title: string; note: string; items: readonl
     }
 
     p {
-      margin: var(--space-2) 0 0;
+      margin: var(--space-1) 0 0;
       font-size: var(--text-sm);
       color: var(--color-text-lore);
     }

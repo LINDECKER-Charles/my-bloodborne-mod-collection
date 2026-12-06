@@ -1,0 +1,16 @@
+name: Auto-refill from Storage
+category: items
+order: 1
+icon: ./icon.png
+banner: ./banner.webp
+cover: ./cover.webp
+install: ./install.webp
+nexus: https://www.nexusmods.com/bloodborne/mods/856
+github: https://github.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage
+companion: true
+patch: '1.09'
+targets:
+  - name: bbport
+    status: confirmed
+  - name: shadPS4
+    status: supported

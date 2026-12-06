@@ -1,7 +1,15 @@
 ---
 import { COMPANION, NEXUS_GAME, SITE } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
 
 /** Who made it, where it lives, and the fan-content notice the game's imagery requires. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui(locale).footer;
 const credits = `${SITE.repository}/blob/main/src/assets/CREDITS.md`;
 ---
 
@@ -10,25 +18,21 @@ const credits = `${SITE.repository}/blob/main/src/assets/CREDITS.md`;
     <div class="hunter-divider" aria-hidden="true">
       <span class="hunter-divider__mark"></span>
     </div>
-    <nav class="site-footer__links" aria-label="Elsewhere">
-      <a href={COMPANION.website} rel="noopener">
+    <nav class="site-footer__links" aria-label={t.elsewhere}>
+      <a href={COMPANION.website(locale)} rel="noopener">
         {COMPANION.name}
       </a>
       <a href={NEXUS_GAME} rel="noopener">
-        Bloodborne on Nexus Mods
+        {t.nexus}
       </a>
       <a href={SITE.repository} rel="noopener">
-        This site on GitHub
+        {t.repository}
       </a>
       <a href={credits} rel="noopener">
-        Image credits
+        {t.credits}
       </a>
     </nav>
-    <p class="site-footer__notice">
-      Unofficial fan project, not affiliated with or endorsed by FromSoftware or Sony Interactive
-      Entertainment. Bloodborne is a trademark of Sony Interactive Entertainment. Game imagery ©
-      FromSoftware / Sony Interactive Entertainment, shown as fan content to present the mods.
-    </p>
+    <p class="site-footer__notice">{t.notice}</p>
   </div>
 </footer>
 

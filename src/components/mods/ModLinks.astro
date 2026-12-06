@@ -1,30 +1,33 @@
 ---
 import { COMPANION } from '../../data/site';
-import type { Mod } from '../../lib/mods';
+import type { Locale } from '../../i18n/locales';
+import { ui } from '../../i18n/ui';
+import type { LocalizedMod } from '../../lib/catalog';
 import Plaque from '../ui/Plaque.astro';
 
 /** The three ways to a mod: download it on Nexus Mods, its source and tool on GitHub, and
  * Bloodborne Legendary Run. Its Windows app installs and updates the mods its Modding page
  * carries; for the others the link presents the companion app, and never claims it manages them. */
 interface Props {
-  mod: Mod;
-  size?: 'normal' | 'small';
+  mod: LocalizedMod;
+  locale: Locale;
 }
 
-const { mod, size = 'normal' } = Astro.props;
+const { mod, locale } = Astro.props;
+const t = ui(locale).links;
 const companion = mod.data.companion
-  ? { href: COMPANION.download, label: `Manage it with ${COMPANION.name}` }
-  : { href: COMPANION.website, label: `Companion app: ${COMPANION.name}` };
+  ? { href: COMPANION.download(locale), label: t.companionManages(COMPANION.name) }
+  : { href: COMPANION.website(locale), label: t.companionApp(COMPANION.name) };
 ---
 
 <div class="actions">
-  <Plaque href={mod.data.nexus} tone="primary" icon="download" size={size} external>
-    Download on Nexus Mods
+  <Plaque href={mod.data.nexus} tone="primary" icon="download" external>
+    {t.nexus}
   </Plaque>
-  <Plaque href={mod.data.github} tone="secondary" icon="code" size={size} external>
-    Source on GitHub
+  <Plaque href={mod.data.github} tone="secondary" icon="code" external>
+    {t.github}
   </Plaque>
-  <Plaque href={companion.href} tone="quiet" icon="lantern" size={size} external>
+  <Plaque href={companion.href} tone="quiet" icon="lantern" external>
     {companion.label}
   </Plaque>
 </div>

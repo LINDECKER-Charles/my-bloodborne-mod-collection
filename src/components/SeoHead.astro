@@ -4,31 +4,39 @@ import { getImage } from 'astro:assets';
 import shipporiUrl from '../styles/design-system/assets/fonts/shippori-mincho-b1-500-normal-latin.woff2?url';
 import spectralUrl from '../styles/design-system/assets/fonts/spectral-400-normal-latin.woff2?url';
 import { SITE } from '../data/site';
-import { absoluteUrl, withBase } from '../lib/url';
+import { DEFAULT_LOCALE, LOCALE_INFO, LOCALES, type Locale } from '../i18n/locales';
+import { absoluteUrl, withBase, type Alternates } from '../lib/url';
 
-/** Everything a search engine or a link preview reads: title, description, canonical URL,
- * Open Graph and Twitter cards, structured data. */
+/** Everything a search engine or a link preview reads: title, description, canonical URL, the
+ * same page in the other languages, Open Graph and Twitter cards, structured data. */
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
   image: ImageMetadata;
   imageAlt: string;
+  alternates?: Alternates;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
 }
 
 const {
+  locale,
   title,
   description,
   image,
   imageAlt,
+  alternates,
   type = 'website',
   jsonLd,
   noindex = false,
 } = Astro.props;
 
 const canonical = absoluteUrl(Astro.url.pathname, Astro.site);
+// Only indexable pages declare their translations: hreflang links must point at canonical pages.
+const hreflang = !noindex && alternates;
+const otherLocales = LOCALES.filter((other) => other !== locale);
 // 1200 px wide, the size every preview card reads; JPEG, the format they all accept.
 const preview = await getImage({ src: image, width: 1200, format: 'jpeg', quality: 82 });
 const previewUrl = absoluteUrl(preview.src, Astro.site);
@@ -40,6 +48,18 @@ const previewHeight = Math.round((1200 * image.height) / image.width);
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+{hreflang && (
+  <>
+    {LOCALES.map((each) => (
+      <link rel="alternate" hreflang={each} href={absoluteUrl(hreflang[each], Astro.site)} />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={absoluteUrl(hreflang[DEFAULT_LOCALE], Astro.site)}
+    />
+  </>
+)}
 <meta name="theme-color" content={SITE.themeColor} />
 <meta name="color-scheme" content="dark" />
 <meta name="generator" content={Astro.generator} />
@@ -52,7 +72,11 @@ const previewHeight = Math.round((1200 * image.height) / image.width);
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
-<meta property="og:locale" content={SITE.ogLocale} />
+<meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
+{hreflang &&
+  otherLocales.map((other) => (
+    <meta property="og:locale:alternate" content={LOCALE_INFO[other].ogLocale} />
+  ))}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />

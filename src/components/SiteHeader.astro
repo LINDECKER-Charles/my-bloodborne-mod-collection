@@ -1,40 +1,64 @@
 ---
 import { SITE } from '../data/site';
-import { homePath } from '../lib/url';
+import { LOCALE_INFO, LOCALES, type Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import { homePath, type Alternates } from '../lib/url';
 
-/** The sticky header: the Hunter's Mark and the collection's name, then the page's sections.
- * From a mod's page the entries lead back to the home page's sections. */
+/** The sticky header: the Hunter's Mark and the collection's name, the home page's sections,
+ * and the same page in the other languages. */
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+
+const { locale, alternates } = Astro.props;
+const t = ui(locale);
 const sections = [
-  { anchor: 'mods', label: 'Mods' },
-  { anchor: 'companion', label: 'Companion app' },
-  { anchor: 'resources', label: 'Resources' },
+  { anchor: 'mods', label: t.nav.mods },
+  { anchor: 'companion', label: t.nav.companion },
+  { anchor: 'resources', label: t.nav.resources },
 ] as const;
+const languages = LOCALES.filter((other) => other !== locale);
 ---
 
 <header class="site-header">
   <div class="site-header__bar">
-    <a class="site-header__brand" href={homePath()}>
+    <a class="site-header__brand" href={homePath(locale)}>
       <span class="site-header__mark" aria-hidden="true"></span>
       <span class="site-header__name">
         <span class="site-header__title">{SITE.name}</span>
-        <span class="site-header__by">by {SITE.author}</span>
+        <span class="site-header__by">{t.site.byline(SITE.author)}</span>
       </span>
     </a>
-    <nav class="site-header__nav" aria-label="Sections">
+    <nav class="site-header__nav" aria-label={t.site.sections}>
       <ul>
         {sections.map((section) => (
           <li>
-            <a href={homePath(section.anchor)}>{section.label}</a>
+            <a href={homePath(locale, section.anchor)}>{section.label}</a>
           </li>
         ))}
       </ul>
     </nav>
+    <ul class="site-header__languages">
+      {languages.map((other) => (
+        <li>
+          <a
+            href={alternates[other]}
+            hreflang={other}
+            lang={other}
+            aria-label={LOCALE_INFO[other].name}
+          >
+            {other.toUpperCase()}
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </header>
 
 <style lang="scss">
-  // Under this width the brand keeps its mark only: the three sections must stay reachable.
-  $brand-mark-only: 40rem;
+  // Under this width the brand keeps its mark only: the sections must stay reachable.
+  $brand-mark-only: 48rem;
 
   .site-header {
     position: sticky;
@@ -58,7 +82,6 @@ const sections = [
   .site-header__bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-4);
     max-width: calc(var(--container-wide) + 2 * var(--gutter));
     min-height: var(--header-height);
@@ -72,6 +95,7 @@ const sections = [
     align-items: center;
     gap: var(--space-3);
     min-height: var(--hit-target);
+    margin-right: auto;
     color: var(--color-bone);
 
     &:hover {
@@ -114,15 +138,16 @@ const sections = [
     color: var(--color-gold-sheen);
   }
 
-  .site-header__nav ul {
+  .site-header__nav ul,
+  .site-header__languages {
     display: flex;
-    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .site-header__nav a {
+  .site-header__nav a,
+  .site-header__languages a {
     display: inline-flex;
     align-items: center;
     min-height: var(--hit-target);
@@ -137,6 +162,17 @@ const sections = [
     }
   }
 
+  .site-header__languages {
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--filet);
+
+    a {
+      min-width: var(--hit-target);
+      justify-content: center;
+      color: var(--color-gold-sheen);
+    }
+  }
+
   @media (max-width: $brand-mark-only) {
     // Hidden from sight only: the link keeps the collection's name for assistive technologies.
     .site-header__name {
@@ -148,7 +184,12 @@ const sections = [
       white-space: nowrap;
     }
 
-    .site-header__nav a {
+    .site-header__bar {
+      gap: var(--space-2);
+    }
+
+    .site-header__nav a,
+    .site-header__languages a {
       padding-inline: var(--space-2);
     }
   }

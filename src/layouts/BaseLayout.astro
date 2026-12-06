@@ -3,35 +3,41 @@ import type { ImageMetadata } from 'astro';
 import SeoHead from '../components/SeoHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { SITE } from '../data/site';
+import type { Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+import type { Alternates } from '../lib/url';
 import '../styles/global.scss';
 
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
   image: ImageMetadata;
   imageAlt: string;
+  /** The same page in every language: the language switch, and hreflang when indexable. */
+  alternates: Alternates;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
 }
 
 const props = Astro.props;
+const { locale, alternates } = props;
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={locale}>
   <head>
     <SeoHead {...props} />
   </head>
   <body>
     <a class="skip-link" href="#main">
-      Skip to content
+      {ui(locale).site.skip}
     </a>
-    <SiteHeader />
+    <SiteHeader locale={locale} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter locale={locale} />
   </body>
 </html>
