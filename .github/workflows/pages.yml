@@ -64,6 +64,21 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run build
 
+      # Every built page, at six widths: nothing may overflow. Runs on dist/ as it will be deployed.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Overflow tests
+        run: npm test
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: overflow-failures
+          path: test-results/
+          retention-days: 7
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
