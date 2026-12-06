@@ -138,6 +138,10 @@ a.plate:is(:hover, :focus-visible) img {
   --pill-dot: var(--color-mist);
 }
 
+.pill--supported {
+  --pill-dot: var(--color-moonlight-dim);
+}
+
 .pill--untested {
   --pill-dot: var(--color-ember);
 }

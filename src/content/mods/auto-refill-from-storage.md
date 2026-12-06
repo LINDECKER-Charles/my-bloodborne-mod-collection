@@ -15,10 +15,9 @@ bannerAlt: >-
   Quicksilver Bullets
 cover: ../../assets/mods/auto-refill-from-storage/cover.webp
 coverAlt: >-
-  Auto-refill from Storage: consumables travel from the storage to the inventory, in the Hunter's
-  Dream workshop
+  Auto-refill from Storage: the Messengers' bath in the Hunter's Dream, above five consumables
 icon: ../../assets/mods/auto-refill-from-storage/icon.png
-iconAlt: The storage icon of the game's menu
+iconAlt: The game's storage emblem
 nexus: https://www.nexusmods.com/bloodborne/mods/856
 github: https://github.com/LINDECKER-Charles/bloodborne-mod-auto-from-storage
 companion: true
@@ -27,7 +26,7 @@ targets:
   - name: bbport
     status: confirmed
   - name: shadPS4
-    status: untested
+    status: supported
 facts:
   - label: Online
     text: Only local game files change, nothing is sent to the server. No executable patch.

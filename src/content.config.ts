@@ -5,10 +5,13 @@ import { z } from 'astro/zod';
 const NEXUS_PREFIX = 'https://www.nexusmods.com/bloodborne/mods/';
 const GITHUB_PREFIX = 'https://github.com/LINDECKER-Charles/';
 
-/** Where a mod runs, and whether that has been confirmed in game. */
+/**
+ * Where a mod runs, and what its README says about it: `confirmed` in game, explicitly
+ * `untested` in game, or `supported` — a target the mod is built for, with no claim either way.
+ */
 const target = z.object({
   name: z.enum(['bbport', 'shadPS4']),
-  status: z.enum(['confirmed', 'untested']),
+  status: z.enum(['confirmed', 'supported', 'untested']),
 });
 
 const mods = defineCollection({

@@ -13,5 +13,6 @@ export const releasesUrl = (mod: Mod): string => `${mod.data.github}/releases/la
 
 export const TARGET_STATUS_LABEL: Record<ModTarget['status'], string> = {
   confirmed: 'confirmed in game',
+  supported: 'supported',
   untested: 'not tested in game yet',
 };

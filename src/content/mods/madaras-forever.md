@@ -12,7 +12,9 @@ banner: ../../assets/mods/madaras-forever/banner.webp
 bannerAlt: >-
   Madaras forever — the Younger Madaras Twin stays summonable once Valtr's quest is over
 cover: ../../assets/mods/madaras-forever/cover.webp
-coverAlt: Madaras forever — the Younger Madaras Twin, summonable again
+coverAlt: >-
+  Madaras forever: the Impurity rune and the Old Hunter Bell, and the Younger Madaras Twin
+  summonable again
 icon: ../../assets/mods/madaras-forever/icon.png
 iconAlt: The Impurity rune
 nexus: https://www.nexusmods.com/bloodborne/mods/861

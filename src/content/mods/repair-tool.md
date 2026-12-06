@@ -12,7 +12,8 @@ description: >-
 banner: ../../assets/mods/repair-tool/banner.webp
 bannerAlt: Repair Tool — a hunter tool that repairs your weapons for Quicksilver Bullets
 cover: ../../assets/mods/repair-tool/cover.webp
-coverAlt: Repair Tool — Repair Powder, a hunter tool that repairs the weapon in your hand
+coverAlt: >-
+  Repair Tool: 4 to 6 Quicksilver Bullets, Repair Powder, and the weapon in your hand repaired
 icon: ../../assets/mods/repair-tool/icon.webp
 iconAlt: The Repair Powder icon — a whetstone in its leather sheath beside a pouch of powder
 nexus: https://www.nexusmods.com/bloodborne/mods/858
