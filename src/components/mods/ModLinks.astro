@@ -3,14 +3,18 @@ import { COMPANION } from '../../data/site';
 import type { Mod } from '../../lib/mods';
 import Plaque from '../ui/Plaque.astro';
 
-/** The three ways to a mod: download it on Nexus Mods, its source and tool on GitHub, and —
- * when its Modding page carries it — Bloodborne Legendary Run to install and update it. */
+/** The three ways to a mod: download it on Nexus Mods, its source and tool on GitHub, and
+ * Bloodborne Legendary Run. Its Windows app installs and updates the mods its Modding page
+ * carries; for the others the link presents the companion app, and never claims it manages them. */
 interface Props {
   mod: Mod;
   size?: 'normal' | 'small';
 }
 
 const { mod, size = 'normal' } = Astro.props;
+const companion = mod.data.companion
+  ? { href: COMPANION.download, label: `Manage it with ${COMPANION.name}` }
+  : { href: COMPANION.website, label: `Companion app: ${COMPANION.name}` };
 ---
 
 <div class="actions">
@@ -20,9 +24,7 @@ const { mod, size = 'normal' } = Astro.props;
   <Plaque href={mod.data.github} tone="secondary" icon="code" size={size} external>
     Source on GitHub
   </Plaque>
-  {mod.data.companion && (
-    <Plaque href={COMPANION.download} tone="quiet" icon="lantern" size={size} external>
-      Manage it with {COMPANION.name}
-    </Plaque>
-  )}
+  <Plaque href={companion.href} tone="quiet" icon="lantern" size={size} external>
+    {companion.label}
+  </Plaque>
 </div>
